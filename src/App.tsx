@@ -126,12 +126,10 @@ export interface IssueData {
     eyebrow: string;
     headline: string;
     template: Slide4Template;
-    // Used by comparison-matrix & iceberg
     leftTitle: string;
     leftItems: string[];
     rightTitle: string;
     rightItems: string[];
-    // Used by triad-breakdown, step-pathway & qualitative-themes (4 cards)
     cards: {
       title: string;
       description: string;
@@ -385,8 +383,8 @@ https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1922
     }
   });
 
-const createSampleIssue = (): IssueData => {
-  const base: Omit<IssueData, 'originalSnapshot' | 'isModified'> = {
+const createSampleIssue = (): IssueData =>
+  withSnapshot({
     id: 'issue-02-individual-wellbeing-illusion',
     issueNumber: '#02',
     title: 'وهم الرفاه الفردي',
@@ -578,10 +576,7 @@ https://onlinelibrary.wiley.com/doi/10.1111/irj.12418`,
           '1. استعادة 4–6 ساعات تركيز أسبوعياً لكل موظف.\n2. انخفاض ساعات الاجتماعات الدورية بنسبة 20–25%.\n3. تحسن مؤشر الإرهاق الوظيفي وسرعة تسليم المشاريع قبل وبعد الـ 90 يوماً.'
       }
     }
-  };
-
-  return withSnapshot(base);
-};
+  });
 
 const createIssue03Qualitative = (): IssueData =>
   withSnapshot({
@@ -842,7 +837,8 @@ const hydrateIssue = (raw: Partial<IssueData>): IssueData => {
         ? {
             question: raw.publishingKit.linkedinPoll.question || fallback.publishingKit.linkedinPoll.question,
             options:
-              Array.isArray(raw.publishingKit.linkedinPoll.options) && raw.publishingKit.linkedinPoll.options.length > 0
+              Array.isArray(raw.publishingKit.linkedinPoll.options) &&
+              raw.publishingKit.linkedinPoll.options.length > 0
                 ? raw.publishingKit.linkedinPoll.options
                 : fallback.publishingKit.linkedinPoll.options
           }
@@ -1008,7 +1004,6 @@ const blobToDataURL = (blob: Blob): Promise<string> =>
 
 /**
  * Fetches IBM Plex Sans Arabic (400/500/600/700) CSS and inlines all font files as base64 once.
- * Returns undefined on failure so html-to-image gracefully falls back without halting export.
  */
 let cachedFontEmbedCSS: string | null = null;
 let fontEmbedPromise: Promise<string | undefined> | null = null;
@@ -1306,6 +1301,8 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
 }) => {
   const isDarkSlide = slideIndex === 0 || slideIndex === 6;
   const slideScale = issue.slideScales?.[slideIndex] ?? 1;
+  const scaleStyle: React.CSSProperties | undefined =
+    slideScale < 1 ? { transform: `scale(${slideScale})`, transformOrigin: 'top center' } : undefined;
   const slideRootRef = useRef<HTMLDivElement>(null);
   const slideBodyRef = useRef<HTMLDivElement>(null);
 
@@ -1331,23 +1328,23 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     if (slideBodyRef.current) observer.observe(slideBodyRef.current);
 
     return () => {
-  // SLIDE 4: VISUAL DIAGNOSIS (5 DYNAMIC TEMPLATES)
-  if (slideIndex === 3) {
-    const { template, leftTitle, leftItems, rightTitle, rightItems, cards } = issue.slide4;
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [editable, issue, slideIndex, onOverflowChange]);
 
-    return (
-      <div
-        ref={slideRootRef}
-        dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start overflow-hidden"
-        style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
-      >
-        {renderSlideHeader()}
-
-        <div
-          ref={slideBodyRef}
-          className="flex-1 flex flex-col justify-center gap-8 py-6"
-          style={slideScale < 1 ? { transform: `scale(${slideScale})`, transformOrigin: 'top center' } : undefined}
+  const renderSlideHeader = () => (
+    <div
+      className="flex items-center justify-between w-full pb-6 border-b shrink-0"
+      style={{ borderColor: isDarkSlide ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)' }}
+    >
+      <div className="flex items-center gap-4">
+        <span
+          className="px-4 py-1.5 rounded-full text-2xl font-semibold"
+          style={{
+            backgroundColor: isDarkSlide ? 'rgba(255,255,255,0.1)' : '#0B132B',
+            color: '#FFFFFF'
+          }}
         >
           <BidiText text={issue.issueNumber} />
         </span>
@@ -1420,7 +1417,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
         />
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-8 z-10">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-8 z-10" style={scaleStyle}>
           <div
             className="inline-flex self-start items-center gap-3 px-5 py-2 rounded-lg border"
             style={{ backgroundColor: '#131F42', borderColor: 'rgba(217,119,6,0.45)' }}
@@ -1440,7 +1437,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
             onChange={(v) => setField('slide1.headline', v)}
             editable={editable}
             multiline
-            className="text-[68px] font-bold text-white"
+            className="text-[64px] font-bold text-white"
             style={{ lineHeight: 1.32 }}
           />
 
@@ -1543,7 +1540,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-8">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-8" style={scaleStyle}>
           <EditableText
             value={issue.slide2.eyebrow}
             onChange={(v) => setField('slide2.eyebrow', v)}
@@ -1628,7 +1625,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-6">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-6" style={scaleStyle}>
           <EditableText
             value={issue.slide3.eyebrow}
             onChange={(v) => setField('slide3.eyebrow', v)}
@@ -1723,7 +1720,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     );
   }
 
-  // SLIDE 4: VISUAL DIAGNOSIS (4 DYNAMIC TEMPLATES)
+  // SLIDE 4: VISUAL DIAGNOSIS (5 DYNAMIC TEMPLATES)
   if (slideIndex === 3) {
     const { template, leftTitle, leftItems, rightTitle, rightItems, cards } = issue.slide4;
 
@@ -1736,7 +1733,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-6">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-6" style={scaleStyle}>
           <EditableText
             value={issue.slide4.eyebrow}
             onChange={(v) => setField('slide4.eyebrow', v)}
@@ -1984,7 +1981,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-6">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-6" style={scaleStyle}>
           <EditableText
             value={issue.slide5.eyebrow}
             onChange={(v) => setField('slide5.eyebrow', v)}
@@ -2135,7 +2132,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       >
         {renderSlideHeader()}
 
-        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-5">
+        <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-5" style={scaleStyle}>
           <EditableText
             value={issue.slide6.eyebrow}
             onChange={(v) => setField('slide6.eyebrow', v)}
@@ -2218,11 +2215,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     >
       {renderSlideHeader()}
 
-      <div
-        ref={slideBodyRef}
-        className="flex-1 flex flex-col justify-center gap-6 py-5"
-        style={slideScale < 1 ? { transform: `scale(${slideScale})`, transformOrigin: 'top center' } : undefined}
-      >
+      <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-5" style={scaleStyle}>
         <EditableText
           value={issue.slide7.eyebrow}
           onChange={(v) => setField('slide7.eyebrow', v)}
@@ -2630,7 +2623,9 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
       }
     }
 
-    setErrorMsg(`تعذّر توليد العدد حالياً (${lastError?.message || 'خطأ اتصال'}). يرجى التأكد من تفعيل نقطة النهاية /api/generate ورمز الحماية.`);
+    setErrorMsg(
+      `تعذّر توليد العدد حالياً (${lastError?.message || 'خطأ اتصال'}). يرجى التأكد من تفعيل نقطة النهاية /api/generate ورمز الحماية.`
+    );
     setIsGenerating(false);
   };
 
@@ -2682,6 +2677,24 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-bold text-[#0F172A]">
+                ملخص الدراسة أو الأرقام والإحصائيات (اختياري)
+              </label>
+              <span className="text-xs text-[#475569]">
+                <bdi dir="ltr">{studySummary.length} / 4000</bdi>
+              </span>
+            </div>
+            <textarea
+              rows={4}
+              maxLength={4000}
+              value={studySummary}
+              onChange={(e) => setStudySummary(e.target.value)}
+              placeholder="الصق هنا أبرز نتائج الدراسة أو النسب المئوية التي ترغب في بنائها داخل الشرائح والمخطط البياني..."
+              className="w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#0B132B] focus:outline-none resize-none"
+            />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-bold text-[#0F172A]">المنهجية العلمية</label>
@@ -2874,16 +2887,38 @@ export default function App() {
 
   const [activeIssueId, setActiveIssueId] = useState<string>(() => issues[0]?.id || '');
   const [viewMode, setViewMode] = useState<'slides' | 'summary' | 'kit' | 'impact'>('slides');
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  const [slideLayout, setSlideLayout] = useState<'carousel' | 'grid'>('carousel');
+  const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
+  const [mobilePreview, setMobilePreview] = useState<boolean>(false);
+  const [editMode, setEditMode] = useState<boolean>(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState<boolean>(false);
+  const [aiModalOpen, setAiModalOpen] = useState<boolean>(false);
+  const [sidebarOpenMobile, setSidebarOpenMobile] = useState<boolean>(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const activeIssue: IssueData | undefined = useMemo(
-    () => issues.find((i) => i.id === activeIssueId) ?? issues[0],
-    [issues, activeIssueId]
+  const [history, setHistory] = useState<{ past: IssueData[]; future: IssueData[] }>({
+    past: [],
+    future: []
+  });
+
+  const [deleteConfirmIssue, setDeleteConfirmIssue] = useState<IssueData | null>(null);
+  const [isSlideOverflowing, setIsSlideOverflowing] = useState<boolean>(false);
+
+  const [exportSelectModal, setExportSelectModal] = useState<'pdf' | 'zip' | null>(null);
+  const [selectedExportSlides, setSelectedExportSlides] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
+  const [includeWhatsAppInZip, setIncludeWhatsAppInZip] = useState<boolean>(true);
+  const [exportQuality, setExportQuality] = useState<ExportQuality>(2);
+
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [exportProgress, setExportProgress] = useState<{ label: string; percent: number } | null>(null);
+  const [captureTarget, setCaptureTarget] = useState<{ type: 'slide' | 'whatsapp'; slideIndex?: number } | null>(
+    null
   );
+
+  const captureContainerRef = useRef<HTMLDivElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -2908,6 +2943,45 @@ export default function App() {
       // ignore
     }
   }, [checklistStates]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const activeIssue: IssueData | undefined = useMemo(
+    () => issues.find((i) => i.id === activeIssueId) ?? issues[0],
+    [issues, activeIssueId]
+  );
+
+  useEffect(() => {
+    if (activeIssue && activeIssue.id !== activeIssueId) {
+      setActiveIssueId(activeIssue.id);
+    }
+  }, [activeIssue, activeIssueId]);
+
+  useEffect(() => {
+    setHistory({ past: [], future: [] });
+  }, [activeIssueId]);
+
+  useEffect(() => {
+    if (!editMode || viewMode !== 'slides' || slideLayout !== 'carousel') {
+      setIsSlideOverflowing(false);
+    }
+  }, [editMode, viewMode, slideLayout, activeSlideIdx, activeIssueId]);
+
+  const setField: SetFieldFn = useCallback(
+    (path: string, value: unknown) => {
+      if (!activeIssue || isExporting) return;
+      const snapshot = activeIssue;
+      setHistory((h) => ({
+        past: [...h.past.slice(-(MAX_HISTORY - 1)), snapshot],
+        future: []
       }));
       setIssues((prevList) =>
         prevList.map((item) => {
@@ -2966,7 +3040,16 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (viewMode !== 'slides' || slideLayout !== 'carousel' || editMode || aiModalOpen || deleteConfirmIssue || exportSelectModal) return;
+      if (
+        viewMode !== 'slides' ||
+        slideLayout !== 'carousel' ||
+        editMode ||
+        aiModalOpen ||
+        deleteConfirmIssue ||
+        exportSelectModal
+      ) {
+        return;
+      }
       if (e.key === 'ArrowLeft') {
         setActiveSlideIdx((prev) => Math.min(6, prev + 1));
       } else if (e.key === 'ArrowRight') {
@@ -3819,7 +3902,10 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                                 type="button"
                                 onClick={() => {
                                   const cur = activeIssue.slideScales?.[activeSlideIdx] ?? 1;
-                                  setField(`slideScales.${activeSlideIdx}`, Math.max(0.84, Number((cur - 0.05).toFixed(2))));
+                                  setField(
+                                    `slideScales.${activeSlideIdx}`,
+                                    Math.max(0.84, Number((cur - 0.05).toFixed(2)))
+                                  );
                                 }}
                                 className="ms-1 px-2 py-0.5 rounded-md bg-[#B91C1C] text-white text-[11px] hover:bg-[#991B1B]"
                               >
@@ -4218,7 +4304,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                     );
                   })}
 
-                  {/* 48-HOUR LINKEDIN POLL + X THREAD */}
+                  {/* 48-HOUR LINKEDIN POLL + PRE-PUBLISH CHECKLIST */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden flex flex-col">
                       <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
@@ -4277,7 +4363,6 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                       </div>
                     </div>
 
-                    {/* PRE-PUBLISH CHECKLIST */}
                     <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden flex flex-col">
                       <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
                         <div className="flex items-center gap-2">
@@ -4378,6 +4463,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                     </div>
                   </div>
 
+                  {/* MANAGER PITCH */}
                   <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden">
                     <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
                       <div className="flex items-center gap-2.5">
@@ -4466,7 +4552,6 @@ ${activeIssue.publishingKit.managerPitch.kpis}
 
               {viewMode === 'impact' && (
                 <div className="w-full max-w-5xl flex flex-col gap-5">
-                  {/* KPI SUMMARY */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     {[
                       { label: 'الأعداد الموثّقة', value: String(impactSummary.totalIssues), accent: 'text-[#0B132B]' },
@@ -4486,7 +4571,6 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                   </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    {/* ADD NEW PERFORMANCE LOG */}
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
@@ -4623,7 +4707,6 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                       </div>
                     </form>
 
-                    {/* CLOSE THE LOOP CARD */}
                     <div className="lg:col-span-5 rounded-2xl bg-[#0B132B] text-white p-5 shadow-sm flex flex-col justify-between gap-4">
                       <div className="flex flex-col gap-2">
                         <span className="self-start text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D97706]/20 text-[#D97706] border border-[#D97706]/40">
@@ -4661,7 +4744,6 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                     </div>
                   </div>
 
-                  {/* IMPACT TABLE + CSV EXPORT */}
                   <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-5 shadow-sm overflow-x-auto">
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-[#0F172A]/10">
                       <div>
