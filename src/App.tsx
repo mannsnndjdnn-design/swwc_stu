@@ -25,7 +25,13 @@ import {
   Loader2,
   Share2,
   Briefcase,
-  BookOpen
+  BookOpen,
+  BarChart3,
+  CheckSquare,
+  MessageSquare,
+  Moon,
+  Sun,
+  Users
 } from 'lucide-react';
 
 // ============================================================================
@@ -36,12 +42,17 @@ export type Slide4Template =
   | 'comparison-matrix'
   | 'iceberg'
   | 'triad-breakdown'
-  | 'step-pathway';
+  | 'step-pathway'
+  | 'qualitative-themes';
 
 export type Slide5ChartType =
   | 'horizontal-bars'
   | 'stacked-bar'
   | 'vertical-timeline';
+
+export type StudyMethodology = 'prisma' | 'qualitative' | 'survey';
+
+export type ClosingSpotlightMode = 'standard' | 'community-voice' | 'guest-expert';
 
 export type ChartColor = 'navy' | 'emerald' | 'amber' | 'crimson';
 
@@ -55,15 +66,31 @@ export interface ChartDataPoint {
   color?: ChartColor;
 }
 
+export interface ImpactLog {
+  id: string;
+  issueNumber: string;
+  topic: string;
+  impressions: number;
+  saves: number;
+  completionRate: number;
+  deepComments: number;
+  vipCount: number;
+  vipSector: string;
+  pollVotes: number;
+  pollWinner: string;
+}
+
 export interface IssueData {
   id: string;
   issueNumber: string;
   title: string;
   subtitle: string;
   seriesTag: string;
+  studyType?: StudyMethodology;
   createdAt: string;
   isModified?: boolean;
   originalSnapshot?: string;
+  slideScales?: Record<number, number>;
 
   slide1: {
     badge: string;
@@ -104,7 +131,7 @@ export interface IssueData {
     leftItems: string[];
     rightTitle: string;
     rightItems: string[];
-    // Used by triad-breakdown & step-pathway
+    // Used by triad-breakdown, step-pathway & qualitative-themes (4 cards)
     cards: {
       title: string;
       description: string;
@@ -137,6 +164,12 @@ export interface IssueData {
     referenceLabel: string;
     referenceText: string;
     attribution: string;
+    closingMode?: ClosingSpotlightMode;
+    communityVoiceHeadline?: string;
+    communityVoiceInsight?: string;
+    guestExpertName?: string;
+    guestExpertRole?: string;
+    guestExpertQuote?: string;
   };
   whatsappSummary: {
     headline: string;
@@ -151,8 +184,14 @@ export interface IssueData {
   };
   publishingKit: {
     linkedinOfficial: string;
+    firstComment: string;
     leadershipPost: string;
     seoFileName: string;
+    xThread: string[];
+    linkedinPoll: {
+      question: string;
+      options: string[];
+    };
     managerPitch: {
       opening30s: string;
       pilotProposal: string;
@@ -162,8 +201,189 @@ export interface IssueData {
 }
 
 // ============================================================================
-// 2. INITIAL SAMPLE ISSUE (#02 وهم الرفاه الفردي) & HYDRATION HELPER
+// 2. PRESET ISSUES LIBRARY (#01, #02, #03) & HYDRATION HELPER
 // ============================================================================
+
+const withSnapshot = (base: Omit<IssueData, 'originalSnapshot' | 'isModified'>): IssueData => ({
+  ...base,
+  isModified: false,
+  originalSnapshot: JSON.stringify(base)
+});
+
+const createIssue01AI = (): IssueData =>
+  withSnapshot({
+    id: 'issue-01-ai-burnout-blindspot',
+    issueNumber: '#01',
+    title: 'الذكاء الاصطناعي والاحتراق الوظيفي',
+    subtitle: 'التقنية محايدة؛ وطريقة إدارتها تحدّد ما إذا كانت درعاً واقياً أم عبئاً صامتاً.',
+    seriesTag: 'سلسلة النقطة العمياء',
+    studyType: 'prisma',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    slide1: {
+      badge: 'سلسلة النقطة العمياء • مراجعة منهجية PRISMA',
+      headline: 'الذكاء الاصطناعي في العمل: تمكين أم احتراق صامت؟',
+      subtitle: 'في الاجتماعات تبدو الأدوات الذكية وصفةً سريعة للإنجاز، لكن الأثر الحقيقي يتشكّل في النقطة العمياء.',
+      evidenceBadge: 'دليل علمي محكّم • مراجعة منهجية لـ 43 دراسة تجريبية (Frontiers 2026)',
+      visibleInReportsLabel: 'ما يظهر في تقارير المدير',
+      visibleInReports: 'ارتفاع نسب تفعيل رخص الذكاء الاصطناعي وتسارع إنجاز المسودات والتقارير.',
+      blindSpotRealityLabel: 'ما يحدث في النقطة العمياء',
+      blindSpotReality: 'تضخم التوقعات اليومية وقلق الإحلال الوظيفي وتداخل ساعات العمل مع الراحة.',
+      swipeCue: 'اسحب لقراءة التشخيص التنفيذي'
+    },
+    slide2: {
+      eyebrow: '01 • النقطة العمياء',
+      headline: 'التقنية محايدة؛ وطريقة إدارتها تصنع الفارق',
+      commonAssumptionLabel: 'الافتراض السائد',
+      commonAssumption: 'شراء أدوات الذكاء الاصطناعي وتوزيعها على الفرق يخفض العبء اليومي ويمنع الإرهاق تلقائياً.',
+      blindSpotLabel: 'النقطة العمياء الحقيقية',
+      blindSpot: 'الأداة نفسها تخفض الاحتراق حين تُصمّم لتقليص الروتين، وتضاعفه حين تتحول إلى رقابة خوارزمية وتسريع بلا حدود.',
+      callout: 'الذكاء الاصطناعي لا يُصلح بيئة العمل وحده، بل يعكس طريقة إدارتها.'
+    },
+    slide3: {
+      eyebrow: '02 • حجم الدليل والواقع السعودي',
+      headline: '43 دراسة محكّمة تكشف 3 مسارات للاستنزاف',
+      methodBadge: 'ضبط منهجي • مراجعة منهجية PRISMA 2020 — تمييز بين الدليل التجريبي والرصدي',
+      kpiValue: '43',
+      kpiLabel: 'دراسة تجريبية محكّمة رصدت أثر توظيف الذكاء الاصطناعي على الإجهاد والاحتراق الوظيفي',
+      keyFindings: [
+        'تسارع وتيرة العمل وتضخم التوقعات اليومية عند غياب حوكمة الأعباء.',
+        'قلق الإحلال الوظيفي وغموض الدور البشري المستقبلي داخل الفريق.',
+        'تداخل ساعات العمل مع الحياة الشخصية بفعل التوفر الرقمي المستمر.'
+      ],
+      body: 'في سوق العمل السعودي المتسارع رقمياً: الرهان القيادي ليس في شراء أحدث الرخص، بل في نضج الثقافة الإدارية التي تحمي طاقة الكفاءات.',
+      contextNote: 'رصد تنفيذي • التحول الرقمي في المنظمات السعودية'
+    },
+    slide4: {
+      eyebrow: '03 • التشخيص البصري والضبط العلمي',
+      headline: 'الأداة نفسها قد تكون درعاً واقياً أو عبئاً صامتاً',
+      template: 'comparison-matrix',
+      leftTitle: 'تحكّم خوارزمي رقابي (ارتباط رصدي)',
+      leftItems: [
+        'يراقب الدقائق ومؤشرات النشاط بصرامة دون مرونة تشغيلية',
+        'يرفع سقف المخرجات المطلوبة بمجرد توفير الوقت بالأتمتة',
+        'يُنتج إجهاداً نفسياً متصاعداً وتآكلاً صامتاً في الأمان الوظيفي'
+      ],
+      rightTitle: 'ذكاء اصطناعي مساعِد (دليل تجريبي)',
+      rightItems: [
+        'يختصر التوثيق المتكرر والمهام الروتينية منخفضة القيمة',
+        'يُدعم بتدريب تطبيقي ووضوح كامل للدور البشري المكمّل',
+        'يخفض الإرهاق الذهني ويفتح مساحة أوسع للتركيز النوعي'
+      ],
+      cards: [
+        { title: 'تسارع الوتيرة', description: 'تضخم التوقعات اليومية يلتهم الوقت الذي وفّرته الأداة.' },
+        { title: 'قلق الإحلال', description: 'غياب المصارحة حول مستقبل الأدوار يرفع التوتر الصامت.' },
+        { title: 'تداخل الساعات', description: 'التوفر الرقمي المستمر يُضعف فرص التعافي الذهني.' },
+        { title: 'وضوح الحوكمة', description: 'سياسة استخدام واضحة تحول التقنية إلى ميزة مستدامة.' }
+      ]
+    },
+    slide5: {
+      eyebrow: '04 • لغة الأرقام',
+      headline: 'التصميم التمكيني يخفض الإرهاق بينما تضاعفه الرقابة',
+      chartType: 'horizontal-bars',
+      chartTitle: 'نسبة الدراسات التي رصدت أثراً إيجابياً أو ضاغطاً حسب نمط الإدارة (%)',
+      data: [
+        { label: 'أتمتة التوثيق والمهام الروتينية (تمكين)', value: 78, unit: '%', highlight: true, color: 'emerald' },
+        { label: 'التدريب التطبيقي ووضوح الدور البشري', value: 71, unit: '%', color: 'navy' },
+        { label: 'غياب الحوكمة وتداخل ساعات العمل', value: 64, unit: '%', color: 'amber' },
+        { label: 'الرقابة الخوارزمية الصارمة على الدقائق', value: 82, unit: '%', color: 'crimson' }
+      ],
+      insight: 'التمييز العلمي واضح: النتيجة لا تتحدد بنوع الأداة بل بهدف توظيفها الإداري.',
+      source: 'المصدر: Fang, Han, & Ma (Oct 2026) • Frontiers in Psychology (43 دراسة)'
+    },
+    slide6: {
+      eyebrow: '05 • التوصيات التنفيذية',
+      headline: '3 قرارات تحوّل التقنية إلى تمكين حقيقي',
+      recommendations: [
+        {
+          title: 'صمّم الأداة للتخفيف لا للمراقبة',
+          action: 'وجّه الذكاء الاصطناعي لإزالة الروتين والتوثيق اليومي لا لمحاسبة الدقائق.'
+        },
+        {
+          title: 'ارفع الكفاءة بالتدريب التطبيقي',
+          action: 'مكّن الفريق بورش عملية على مهامهم الفعلية لخفض رهبة الأداة وبناء الثقة.'
+        },
+        {
+          title: 'صارح فريقك بمستقبل أدوارهم',
+          action: 'الشفافية المبكرة حول تطوير المهارات تقطع الطريق على قلق الإحلال الصامت.'
+        }
+      ],
+      roiLabel: 'الأثر المتوقع للمنظمة (ROI)',
+      roiStatement: 'تبنٍّ أسرع للتقنية + حماية الكفاءات من الاستنزاف + استدامة جودة المخرجات دون تكاليف دوران وظيفي.'
+    },
+    slide7: {
+      eyebrow: 'خلاصة العدد #01',
+      quote: 'الذكاء الاصطناعي لا يصلح بيئة العمل وحده، بل يعكس طريقة إدارتها.',
+      discussionQuestion: 'ما المهمة الروتينية التي تتمنى أن يتولاها الذكاء الاصطناعي اليوم ليخفّف عنك ضغط العمل؟',
+      ctaLabel: 'سؤال المجتمع لهذا الأسبوع',
+      referenceLabel: 'المصدر والتوثيق العلمي (Ref)',
+      referenceText: 'Fang, Han, & Ma (Oct 2026). Artificial Intelligence and Workplace Burnout: A PRISMA Systematic Review of 43 Empirical Studies. Frontiers in Psychology, 17:1922281.',
+      attribution: 'المجتمع المستمر • المؤتمر السعودي للرفاه في بيئة العمل SWWC',
+      closingMode: 'standard',
+      communityVoiceHeadline: '44% من المشاركين أشاروا إلى «تسارع الوتيرة والتوقعات» كأبرز تحدٍّ.',
+      communityVoiceInsight: 'أبرز توصية من القادة: ربط إدخال أي أداة ذكية بحذف مهمة روتينية مقابلة.',
+      guestExpertName: 'د. مشعل الغامدي',
+      guestExpertRole: 'أكاديمي وباحث في السلوك التنظيمي',
+      guestExpertQuote: 'نجاح التحول الرقمي يبدأ حين يشعر الموظف أن الأداة صُممت لحماية طاقته الذهنية لا لمراقبتها.'
+    },
+    whatsappSummary: {
+      headline: 'الذكاء الاصطناعي والاحتراق: درع واقٍ أم عبء صامت؟',
+      keyStat: '43',
+      keyStatLabel: 'دراسة تجريبية محكّمة تؤكد أن طريقة الإدارة تحسم الأثر',
+      blindSpotSummary: 'الأداة نفسها تخفف الإرهاق حين تزيل الروتين، وتضاعفه حين تتحول إلى رقابة خوارزمية وتسريع بلا حدود.',
+      threeTakeaways: [
+        'وجّه الأدوات الذكية لتخفيف التوثيق والروتين لا لمحاسبة الدقائق.',
+        'قدّم تدريباً تطبيقياً عملياً يزيل رهبة الأداة ويرفع الثقة.',
+        'صارح فريقك بمستقبل أدوارهم لقطع الطريق على قلق الإحلال.'
+      ],
+      saudiContextLabel: 'السياق السعودي',
+      saudiContext: 'في سوق العمل السعودي المتسارع رقمياً: الرهان الحقيقي في نضج الثقافة الإدارية لا في عدد الرخص المشتراة.',
+      reference: 'المرجع: Fang, Han, & Ma (Oct 2026) • Frontiers in Psychology',
+      footerNote: 'ملخص تنفيذي • سلسلة النقطة العمياء #01'
+    },
+    publishingKit: {
+      linkedinOfficial: `في الاجتماعات، تبدو أدوات الذكاء الاصطناعي وسيلةً تختصر الوقت وتسرّع الإنجاز... لكن ماذا يحدث في «النقطة العمياء»؟
+
+نطلق العدد #01 من سلسلة «النقطة العمياء» من المجتمع المستمر للمؤتمر السعودي للرفاه في بيئة العمل (SWWC)؛ بقراءة تطبيقية في مراجعة علمية محكّمة شملت 43 دراسة تجريبية.
+
+تؤكد النتائج أن التقنية محايدة تماماً؛ وطريقة إدارتها تحدّد ما إذا كانت ستصبح درعاً يختصر الروتين ويحمي الفريق، أو عبئاً خفياً يضاعف الاحتراق الصامت.
+
+تصفّح الشرائح الـ 7 لمعرفة المسارات الخفية للاستنزاف والقرارات الإدارية الثلاثة لحماية كفاءات منظمتك.
+*(رابط الدراسة المحكّمة الكامل في التعليق الأول)*
+
+سؤالنا لكم: ما المهمة الروتينية التي تتمنى أن يتولاها الذكاء الاصطناعي اليوم ليخفّف عنك ضغط العمل؟
+
+#النقطة_العمياء #مجتمع_SWWC #الرفاه_الوظيفي`,
+      firstComment: `للمهتمين بالاطلاع على المراجعة المنهجية الكاملة (43 دراسة تجريبية — PRISMA 2020):
+Fang, Han, & Ma (Oct 2026) — Frontiers in Psychology
+https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1922281/full`,
+      leadershipPost: `كقادة موارد بشرية وتنفيذيين، نفترض غالباً أن شراء أدوات الذكاء الاصطناعي يعني تلقائياً تخفيف العبء عن فرقنا.
+
+لكن المراجعة المحكّمة لـ 43 دراسة التي لخّصها مجتمع SWWC في العدد #01 من «النقطة العمياء» تكشف مفارقة جوهرية: الأداة نفسها قد تخفف الإرهاق أو تضاعفه تبعاً لطريقة إدارتها.
+
+أنصح بحفظ الشريحة السادسة ومناقشتها مع فريقكم هذا الأسبوع 👇
+#مجتمع_SWWC #الرفاه_الوظيفي`,
+      seoFileName: 'SWWC-BlindSpot-01-AI-and-Workplace-Burnout-PRISMA-Review.pdf',
+      xThread: [
+        '1/5 في الاجتماعات تبدو أدوات الذكاء الاصطناعي وصفةً سريعة للإنجاز.. لكن ماذا يحدث في «النقطة العمياء» لرفاه الموظفين؟ قراءة في مراجعة محكّمة لـ 43 دراسة ضمن العدد #01 من مجتمع SWWC 🧵👇',
+        '2/5 الخلاصة الحاسمة: التقنية محايدة تماماً؛ وطريقة إدارتها هي التي تحدّد ما إذا كانت ستكون درعاً يحمي الفريق من الروتين أو عبئاً صامتاً يرفع الاحتراق.',
+        '3/5 رصدت الـ 43 دراسة 3 مسارات خفية للاستنزاف:\n• تسارع الوتيرة وتضخم التوقعات\n• قلق الإحلال وغموض الدور المستقبلي\n• تداخل ساعات العمل مع الحياة الشخصية',
+        '4/5 3 قرارات تحمي كفاءات منظمتك:\n1) صمّم الأداة لتخفيف التوثيق لا لمحاسبة الدقائق\n2) ارفع الكفاءة بالتدريب التطبيقي\n3) صارح فريقك بمستقبل أدوارهم بشفافية',
+        '5/5 برأيك: ما المهمة الروتينية التي تتمنى أن يتولاها الذكاء الاصطناعي اليوم ليخفف ضغط عملك؟\n#النقطة_العمياء #مجتمع_SWWC'
+      ],
+      linkedinPoll: {
+        question: 'عند إدخال أدوات الذكاء الاصطناعي في العمل، ما التحدي الأبرز الذي يواجه الموظفين حالياً؟',
+        options: ['قلق الإحلال الوظيفي', 'نقص التدريب التطبيقي', 'تسارع الوتيرة والتوقعات', 'لم نرصد أثراً سلبياً بعد']
+      },
+      managerPitch: {
+        opening30s:
+          'ندخل أدوات الذكاء الاصطناعي لرفع الإنتاجية، لكن الأبحاث المحكّمة (43 دراسة) تحذّر من أن غياب حوكمة العبء يرفع الاحتراق الصامت. أقترح ميثاق استخدام تمكيني لفريقنا لمدة 90 يوماً.',
+        pilotProposal:
+          'الأيام 1–30: حصر 3 مهام توثيق روتينية لأتمتتها بالكامل.\nالأيام 31–60: جلسات تدريب تطبيقي أسبوعية ومنع ربط الأداة بمراقبة الدقائق.\nالأيام 61–90: قياس الوقت المستعاد ومؤشر الإرهاق وتعميم النموذج.',
+        kpis:
+          '1. نسبة تبنّي الأداة في المهام الروتينية.\n2. انخفاض ساعات التوثيق الأسبوعية بنسبة 20–30%.\n3. استقرار أو تحسّن مؤشر الإرهاق والأمان الوظيفي.'
+      }
+    }
+  });
 
 const createSampleIssue = (): IssueData => {
   const base: Omit<IssueData, 'originalSnapshot' | 'isModified'> = {
@@ -172,7 +392,8 @@ const createSampleIssue = (): IssueData => {
     title: 'وهم الرفاه الفردي',
     subtitle: 'لماذا تفشل مبادرات الرفاهية في بيئة عمل مُرهِقة تنظيمياً؟',
     seriesTag: 'سلسلة النقطة العمياء',
-    createdAt: new Date().toISOString(),
+    studyType: 'survey',
+    createdAt: '2026-12-03T09:00:00.000Z',
     slide1: {
       badge: 'سلسلة النقطة العمياء • إصدار تنفيذي',
       headline: 'وهم الرفاه الفردي في بيئة العمل',
@@ -235,6 +456,10 @@ const createSampleIssue = (): IssueData => {
         {
           title: 'قدوة القيادة',
           description: 'رسالة بريد واحدة منتصف الليل تلغي أثر عشر سياسات للرفاه.'
+        },
+        {
+          title: 'غياب القياس الحقيقي',
+          description: 'قياس عدد الحضور في الورش بدل قياس الاستبقاء ومستوى الإرهاق.'
         }
       ]
     },
@@ -279,7 +504,13 @@ const createSampleIssue = (): IssueData => {
       ctaLabel: 'شاركنا رأيك في التعليقات',
       referenceLabel: 'المصدر والتوثيق العلمي (Ref)',
       referenceText: 'Fleming, W. J. (2024). Employee well-being outcomes from individual-level mental health interventions: Cross-sectional evidence from the UK. Industrial Relations Journal (University of Oxford).',
-      attribution: 'مؤتمر الرفاهية في بيئة العمل • SWWC'
+      attribution: 'مؤتمر الرفاهية في بيئة العمل • SWWC',
+      closingMode: 'standard',
+      communityVoiceHeadline: '52% من المشاركين أكدوا أن تقليص الاجتماعات يسبق أي مبادرة رفاهية.',
+      communityVoiceInsight: 'خلاصة آراء القيادات: الموظف يصدّق ما يختبره في يوم عمله أكثر مما يقرؤه في اللوحات.',
+      guestExpertName: 'فريق أبحاث SWWC',
+      guestExpertRole: 'المجتمع المستمر للرفاه في بيئة العمل',
+      guestExpertQuote: 'حين نربط مؤشرات الرفاه بتصميم العمل الفعلي، يتحول الرفاه إلى رافعة أداء استراتيجية.'
     },
     whatsappSummary: {
       headline: 'وهم الرفاه الفردي: لماذا لا تكفي المسكّنات؟',
@@ -310,18 +541,34 @@ const createSampleIssue = (): IssueData => {
 1. تدقيق الاجتماعات وإلغاء غير الضروري منها.
 2. احترام حدود التواصل خارج أوقات العمل.
 3. تمكين المدير المباشر ليكون خط الدفاع الأول عن استدامة فريقه.
+*(المرجع العلمي الكامل في التعليق الأول)*
 
 في بيئة عملك اليوم: ما الإجراء التشغيلي الواحد الذي لو أُلغي سيتنفس الفريق فوراً؟
 
-#النقطة_العمياء #SWWC #الموارد_البشرية #بيئة_العمل #القيادة_التنفيذية`,
+#النقطة_العمياء #مجتمع_SWWC #الرفاه_الوظيفي`,
+      firstComment: `المرجع العلمي الكامل للعدد #02 (دراسة جامعة أكسفورد على 46,336 موظفاً):
+Fleming, W. J. (2024). Industrial Relations Journal.
+https://onlinelibrary.wiley.com/doi/10.1111/irj.12418`,
       leadershipPost: `ملاحظة سريعة لكل قائد تنفيذي يستثمر في «الرفاهية»:
 
 رسالة بريد واحدة تُرسلها لفريقك الساعة 10 مساءً بعنوان «عاجل للغد» كفيلة بإلغاء أثر ميزانية كاملة لورش إدارة الضغوط.
 
 الفرق عالية الأداء لا تحتاج مزيداً من المحاضرات عن التوازن، بل تحتاج قيادة تحمي تركيزها، وتقول «لا» للأولويات المتزاحمة.
 
-تصفّح شرائح العدد #02 من «النقطة العمياء» لتعرف كيف ننتقل من الرفاه الشكلي إلى الرفاه المؤسسي المستدام.`,
+تصفّح شرائح العدد #02 من «النقطة العمياء» لتعرف كيف ننتقل من الرفاه الشكلي إلى الرفاه المؤسسي المستدام.
+#مجتمع_SWWC #الرفاه_الوظيفي`,
       seoFileName: 'SWWC-BlindSpot-02-Individual-Wellbeing-Illusion-Executive-Brief.pdf',
+      xThread: [
+        '1/5 هل تحل اشتراكات النوادي وتطبيقات التأمل أزمة الاحتراق الوظيفي؟ دراسة جامعة أكسفورد على +46 ألف موظف تكشف «وهم الرفاه الفردي» في العدد #02 من مجتمع SWWC 🧵👇',
+        '2/5 النقطة العمياء: الاحتراق الوظيفي ليس ضعفاً في مرونة الموظف، بل نتيجة مباشرة لتضخم الاجتماعات وتضارب الأولويات وغياب حدود التواصل.',
+        '3/5 الأرقام واضحة: إعادة تصميم عبء العمل وتوضيح الأولويات تحقق أثراً يفوق 4 أضعاف برامج الرفاهية الفردية المنعزلة.',
+        '4/5 3 تحولات عملية بلا ميزانية إضافية:\n1) إلغاء 25% من الاجتماعات الدورية\n2) ميثاق تواصل هادئ بعد الدوام\n3) ربط استدامة الفريق بتقييم المدير المباشر',
+        '5/5 في بيئة عملك اليوم: ما الإجراء التشغيلي الواحد الذي لو أُلغي سيتنفس الفريق فوراً؟\n#النقطة_العمياء #مجتمع_SWWC'
+      ],
+      linkedinPoll: {
+        question: 'برأيك، ما السبب الأول لاتساع الفجوة بين مبادرات الرفاه المعلنة وشعور الموظف الفعلي؟',
+        options: ['بقاء ضغط العمل دون معالجة', 'ضعف تمكين المدير المباشر', 'مبادرات موسمية غير مستمرة', 'غياب قياس الأثر بعد التنفيذ']
+      },
       managerPitch: {
         opening30s:
           'نستثمر حالياً في مبادرات رفاهية جيدة، لكن مؤشرات الإرهاق لا تنخفض بالقدر المطلوب لأننا نعالج الأعراض لا الأسباب التنظيمية. أقترح اختبار نموذج «الرفاه المؤسسي» في إدارة واحدة لمدة 90 يوماً دون أي ميزانية إضافية.',
@@ -333,12 +580,227 @@ const createSampleIssue = (): IssueData => {
     }
   };
 
-  return {
-    ...base,
-    isModified: false,
-    originalSnapshot: JSON.stringify(base)
-  };
+  return withSnapshot(base);
 };
+
+const createIssue03Qualitative = (): IssueData =>
+  withSnapshot({
+    id: 'issue-03-riyadh-er-resilience',
+    issueNumber: '#03',
+    title: 'المرونة الفردية وضغوط المناوبات',
+    subtitle: 'لماذا لا تكفي نصائح التحمّل الفردي في بيئات العمل عالية الضغط؟ (دراسة نوعية بالرياض)',
+    seriesTag: 'سلسلة النقطة العمياء',
+    studyType: 'qualitative',
+    createdAt: '2026-12-06T09:00:00.000Z',
+    slide1: {
+      badge: 'سلسلة النقطة العمياء • دراسة نوعية ميدانية',
+      headline: 'نطالب الممارس بمرونة نفسية أعلى... لكن ماذا عن تصميم المناوبة؟',
+      subtitle: 'شهادات معمّقة من قلب أقسام الطوارئ بالرياض تكشف أين تقف حدود «المرونة الفردية».',
+      evidenceBadge: 'دراسة نوعية سعودية • 17 مقابلة معمّقة (لفهم العمق السياقي لا التعميم الإحصائي)',
+      visibleInReportsLabel: 'ما يظهر في تقارير المدير',
+      visibleInReports: 'جداول تغطية مكتملة للمناوبات وورش تحفيزية متكررة حول الصمود النفسي.',
+      blindSpotRealityLabel: 'ما يحدث في النقطة العمياء',
+      blindSpotReality: 'تراكم الإجهاد العاطفي بسبب غياب نوافذ التعافي القصيرة بعد الحالات الحرجة.',
+      swipeCue: 'اسحب لقراءة خلاصة الميدان'
+    },
+    slide2: {
+      eyebrow: '01 • النقطة العمياء',
+      headline: 'المرونة الفردية لا تعوّض غياب الدعم النظامي',
+      commonAssumptionLabel: 'الافتراض السائد',
+      commonAssumption: 'تدريب العاملين في بيئات الضغط العالي على تقنيات التحمّل كافٍ لحمايتهم من الاستنزاف.',
+      blindSpotLabel: 'النقطة العمياء الحقيقية',
+      blindSpot: 'الممارسون يحبون رسالتهم المهنية، لكن استمرار تكدّس المناوبات دون نوافذ تعافٍ ومساندة إشرافية يستنزف أقوى الكفاءات.',
+      callout: 'المرونة الحقيقية لا تُطلب من الموظف وحده، بل تُبنى في تصميم النظام من حوله.'
+    },
+    slide3: {
+      eyebrow: '02 • عمق العينة الميدانية (الرياض)',
+      headline: '17 مقابلة معمّقة ترصد 3 ضواغط تشغيلية',
+      methodBadge: 'ضبط منهجي • دراسة نوعية (التحليل الموضوعي) — لفهم العمق السياقي لا التعميم الإحصائي',
+      kpiValue: '17',
+      kpiLabel: 'مقابلة معمّقة مع ممرضي طوارئ في مستشفيات الرياض لرصد عوامل الصمود والاستنزاف',
+      keyFindings: [
+        'تلاحق الحالات الحرجة دون نافذة تعافٍ ذهني قصيرة بين الحالات.',
+        'العبء العاطفي المتراكم أمام توقعات المراجعين وذويهم وقت الذروة.',
+        'الأثر الفوري لحضور المشرف المباشر ومساندته اللحظية في خفض التوتر.'
+      ],
+      body: 'في المنشآت الصحية والخدمية السعودية عالية الكثافة: استبقاء الكفاءات يبدأ من عدالة الجدولة ومساندة المشرفين قبل المحاضرات التوعوية.',
+      contextNote: 'دراسة ميدانية سعودية • القطاع الصحي والبيئات عالية الضغط بالرياض'
+    },
+    slide4: {
+      eyebrow: '03 • خريطة المحاور النوعية (Qualitative Map)',
+      headline: '4 محاور تفسّر كيف يصمد الممارسون ومتى يُستنزفون',
+      template: 'qualitative-themes',
+      leftTitle: 'عوامل الصمود الميداني',
+      leftItems: ['مساندة الزملاء كخط دفاع أول', 'المعنى الإنساني للرسالة المهنية'],
+      rightTitle: 'فجوات التصميم التنظيمي',
+      rightItems: ['غياب نوافذ التعافي بين النوبات', 'الحاجة لحضور المشرف وقت الذروة'],
+      cards: [
+        { title: '1. مساندة الزملاء خط دفاع أول', description: 'التكاتف اللحظي داخل الفريق يخفف صدمة الحالات الحرجة.' },
+        { title: '2. فجوة التعافي بين النوبات', description: 'طول المناوبة بلا استراحة قصيرة محمية يضاعف الإجهاد الذهني.' },
+        { title: '3. أثر حضور القائد الميداني', description: 'تفهّم المشرف المباشر يمنح الفريق أماناً نفسياً فورياً.' },
+        { title: '4. المعنى الإنساني للمهنة', description: 'الشعور بالأثر يحمي الدافعية لكنه لا يلغي الإرهاق الجسدي.' }
+      ]
+    },
+    slide5: {
+      eyebrow: '04 • تكرار المحاور في الشهادات الميدانية',
+      headline: 'تنظيم العبء وحضور المشرف يتصدران احتياجات الميدان',
+      chartType: 'horizontal-bars',
+      chartTitle: 'تكرار المحاور المذكورة في المقابلات النوعية (قراءة سياقية استرشادية %)',
+      data: [
+        { label: 'الحاجة لنوافذ تعافٍ قصيرة وجدولة عادلة', value: 88, unit: '%', highlight: true, color: 'emerald' },
+        { label: 'مساندة المشرف المباشر وقت الذروة', value: 82, unit: '%', color: 'navy' },
+        { label: 'تكاتف الزملاء داخل القسم', value: 76, unit: '%', color: 'navy' },
+        { label: 'جدوى المحاضرات التحفيزية العامة وحدها', value: 24, unit: '%', color: 'crimson' }
+      ],
+      insight: 'ملاحظة منهجية: النسب تمثل تكرار المحاور داخل العينة النوعية (n=17) لفهم الأولويات الميدانية ولا تُعمّم إحصائياً.',
+      source: 'المصدر: قراءة تحليلية في دراسة نوعية ميدانية على ممرضي الطوارئ بالرياض'
+    },
+    slide6: {
+      eyebrow: '05 • التوصيات التنفيذية',
+      headline: '3 قرارات تحوّل الرفاه إلى منظومة عمل مستدامة',
+      recommendations: [
+        {
+          title: 'أدمج نوافذ تعافٍ قصيرة ومحمية',
+          action: 'تخصيص 15 دقيقة هادئة بعد الحالات الحرجة لاستعادة التركيز ومنع تراكم الإجهاد.'
+        },
+        {
+          title: 'درّب المشرفين على التفريغ الآمن',
+          action: 'جلسة مساندة سريعة (5 دقائق) نهاية المناوبة تخفض الاحتراق العاطفي المتراكم.'
+        },
+        {
+          title: 'راجع اختناقات الجدولة والتوثيق',
+          action: 'معالجة عبء التوثيق وتوزيع النوبات أجدى من محاضرات التحمل الفردية.'
+        }
+      ],
+      roiLabel: 'الأثر المتوقع للمنظمة (ROI)',
+      roiStatement: 'خفض الدوران الوظيفي في الأقسام الحرجة + تقليل الأخطاء التشغيلية + استدامة جودة الخدمة والرعاية.'
+    },
+    slide7: {
+      eyebrow: 'خلاصة العدد #03',
+      quote: 'المرونة الحقيقية لا تُطلب من الموظف وحده، بل تُبنى في تصميم النظام من حوله.',
+      discussionQuestion: 'في بيئات العمل عالية الضغط، ما الإجراء التنظيمي البسيط الذي لمست أثره الفعلي في حماية طاقة الفريق؟',
+      ctaLabel: 'سؤال المجتمع لهذا الأسبوع',
+      referenceLabel: 'الأمانة المنهجية والتوثيق (Ref)',
+      referenceText: 'دراسة نوعية ميدانية على ممرضي أقسام الطوارئ في الرياض (n = 17) • منهجية التحليل الموضوعي (Thematic Analysis).',
+      attribution: 'المجتمع المستمر • المؤتمر السعودي للرفاه في بيئة العمل SWWC',
+      closingMode: 'guest-expert',
+      communityVoiceHeadline: '52% صوتوا لـ «عدالة الجدولة ودعم المشرف» كأهم عامل واقٍ من الاحتراق.',
+      communityVoiceInsight: 'خلاصة النقاش: برامج الرفاه تنجح حين تبدأ بتحسين سير العمل اليومي.',
+      guestExpertName: 'د. مشعل الغامدي',
+      guestExpertRole: 'أكاديمي وباحث — جامعة الملك سعود',
+      guestExpertQuote: 'الدراسات النوعية المحلية تمنحنا صوت الميدان الحقيقي لنبني تدخلات رفاه تناسب واقع منشآتنا السعودية.'
+    },
+    whatsappSummary: {
+      headline: 'المرونة الفردية وضغوط المناوبات (قراءة ميدانية من الرياض)',
+      keyStat: '17',
+      keyStatLabel: 'مقابلة نوعية معمّقة تكشف حدود «المرونة الفردية»',
+      blindSpotSummary: 'تحميل الموظف مسؤولية الصمود مع بقاء اختناقات الجدولة وغياب نوافذ التعافي يستنزف أقوى الكفاءات.',
+      threeTakeaways: [
+        'خصص 15 دقيقة تعافٍ محمية بعد الحالات أو المهام الحرجة.',
+        'مكّن المشرف المباشر من جلسة تفريغ ومساندة سريعة نهاية المناوبة.',
+        'عالج اختناقات الجدولة والتوثيق قبل إطلاق محاضرات تحفيزية عامة.'
+      ],
+      saudiContextLabel: 'السياق السعودي',
+      saudiContext: 'في المنشآت الصحية والخدمية السعودية عالية الكثافة: استبقاء الكفاءات يبدأ بتصميم المناوبة العادل.',
+      reference: 'المرجع: دراسة نوعية ميدانية على ممرضي الطوارئ بالرياض (n=17)',
+      footerNote: 'ملخص تنفيذي • سلسلة النقطة العمياء #03'
+    },
+    publishingKit: {
+      linkedinOfficial: `حين يرتفع الضغط في بيئات العمل الحرجة، تتجه كثير من المبادرات إلى مطالبة الموظف بـ «مرونة نفسية أعلى»... لكن ماذا لو كان الخلل في تصميم المناوبة نفسها؟
+
+في العدد #03 من سلسلة «النقطة العمياء» من المجتمع المستمر لـ SWWC، نقترب من واقع الميدان السعودي عبر قراءة في دراسة نوعية معمّقة شملت 17 ممرض طوارئ في الرياض.
+
+مع التزامنا التام بعدم التعميم الإحصائي للدراسات النوعية، تكشف الشهادات بوضوح كيف تتكامل مساندة الزملاء وحضور المشرف المباشر وعدالة الجدولة في حماية الكفاءات من الاستنزاف.
+*(تفاصيل المنهجية والمصدر في التعليق الأول)*
+
+سؤالنا لكم: في بيئات العمل عالية الضغط، ما الإجراء التنظيمي البسيط الذي لمست أثره الفعلي في حماية طاقة الفريق؟
+
+#النقطة_العمياء #مجتمع_SWWC #الرفاه_الوظيفي`,
+      firstComment: `ملاحظة منهجية: هذه القراءة تستند إلى دراسة نوعية ميدانية (Thematic Analysis، عينة n=17 في مستشفيات الرياض) بهدف فهم العمق السياقي والتجربة اليومية للممارسين، ولا تُستخدم للتعميم الإحصائي.`,
+      leadershipPost: `من أخطر النقاط العمياء في الإدارة أن نلقي مسؤولية «تحمّل الضغط» كاملةً على الفرد، ونتجاهل إعادة تصميم المناوبات ونوافذ التعافي.
+
+العدد #03 من سلسلة «النقطة العمياء» لمجتمع SWWC يستعرض قراءة نوعية ميدانية من الرياض تضع 3 قرارات عملية أمام قادة المنشآت عالية الضغط 👇
+#مجتمع_SWWC #الرفاه_الوظيفي`,
+      seoFileName: 'SWWC-BlindSpot-03-Riyadh-Shift-Resilience-Qualitative-Brief.pdf',
+      xThread: [
+        '1/5 نطالب الممارس الصحي بمرونة نفسية أعلى.. لكن ماذا لو كان الخلل في تصميم المناوبة نفسها؟ قراءة نوعية ميدانية من الرياض ضمن العدد #03 من مجتمع SWWC 🧵👇',
+        '2/5 الخلاصة: المرونة الفردية لا تعوّض غياب الدعم النظامي؛ فتدريب الأفراد على التحمّل يفقد أثره حين تستمر الضغوط الهيكلية ونقص التعافي.',
+        '3/5 عبر 17 مقابلة معمّقة بالرياض، برزت 4 محاور:\n• مساندة الزملاء خط دفاع أول\n• فجوة التعافي بين النوبات\n• حضور القائد الميداني\n• المعنى الإنساني للمهنة',
+        '4/5 3 قرارات تحوّل الرفاه إلى منظومة عمل:\n1) نوافذ تعافٍ قصيرة ومحمية (15 دقيقة)\n2) تدريب المشرفين على التفريغ الآمن\n3) مراجعة عبء التوثيق وتوزيع النوبات',
+        '5/5 شاركنا: ما الإجراء التنظيمي البسيط الذي لمست أثره في حماية طاقة الفريق ببيئات الضغط العالي؟\n#النقطة_العمياء #مجتمع_SWWC'
+      ],
+      linkedinPoll: {
+        question: 'في بيئات العمل عالية الضغط، أي عامل يصنع الفارق الأكبر في حماية الفريق من الاحتراق؟',
+        options: ['عدالة الجدولة والمناوبات', 'تفهم ودعم المشرف المباشر', 'نوافذ تعافٍ قصيرة بالدوام', 'برامج المساندة النفسية']
+      },
+      managerPitch: {
+        opening30s:
+          'الأقسام عالية الضغط تفقد كفاءاتها بسبب غياب نوافذ التعافي وليس نقص الدافعية. أقترح تجربة 3 تعديلات تنظيمية خفيفة لمدة 90 يوماً في قسم واحد.',
+        pilotProposal:
+          'الأيام 1–30: تطبيق نافذة تعافٍ 15 دقيقة بعد المهام أو الحالات الحرجة.\nالأيام 31–60: تفعيل جلسة تفريغ 5 دقائق مع المشرف المباشر نهاية الوردية.\nالأيام 61–90: مراجعة اختناقات الجدولة وقياس أثرها على الغياب والرضا.',
+        kpis:
+          '1. انخفاض معدل الغياب الطارئ بنسبة 15–20%.\n2. تحسّن مؤشر المساندة الإشرافية في نبض الفريق.\n3. استقرار جودة الأداء خلال ساعات الذروة.'
+      }
+    }
+  });
+
+const createPresetLibrary = (): IssueData[] => [
+  createIssue01AI(),
+  createSampleIssue(),
+  createIssue03Qualitative()
+];
+
+const createDefaultImpactLogs = (): ImpactLog[] => [
+  {
+    id: 'impact-01',
+    issueNumber: '#01',
+    topic: 'الذكاء الاصطناعي والاحتراق الوظيفي (43 دراسة)',
+    impressions: 5420,
+    saves: 186,
+    completionRate: 72,
+    deepComments: 34,
+    vipCount: 21,
+    vipSector: 'التقنية والاتصالات',
+    pollVotes: 240,
+    pollWinner: '44% أشاروا إلى «تسارع الوتيرة والتوقعات» كأبرز تحدٍّ عند إدخال الذكاء الاصطناعي'
+  },
+  {
+    id: 'impact-02',
+    issueNumber: '#02',
+    topic: 'وهم الرفاه الفردي (أكسفورد +46 ألف موظف)',
+    impressions: 4890,
+    saves: 164,
+    completionRate: 70,
+    deepComments: 29,
+    vipCount: 18,
+    vipSector: 'جهات حكومية وشبه حكومية',
+    pollVotes: 210,
+    pollWinner: '49% رأوا أن «بقاء ضغط العمل دون معالجة» هو سبب فتور مبادرات الرفاه'
+  },
+  {
+    id: 'impact-03',
+    issueNumber: '#03',
+    topic: 'المرونة الفردية وضغوط المناوبات (دراسة الرياض)',
+    impressions: 4310,
+    saves: 142,
+    completionRate: 68,
+    deepComments: 26,
+    vipCount: 16,
+    vipSector: 'القطاع الصحي والطبي',
+    pollVotes: 195,
+    pollWinner: '52% صوتوا لـ «عدالة الجدولة ودعم المشرف المباشر» كأهم عامل واقٍ من الاحتراق'
+  }
+];
+
+const PRE_PUBLISH_CHECKLIST = [
+  'كل شريحة ≤ 45 كلمة ومقروءة بوضوح في محاكاة الجوال (390px).',
+  'الأمانة العلمية مضبوطة (التمييز بين التجريبي والرصدي والنوعي).',
+  'اسم ملف الـ PDF محسّن لـ SEO (بين 5 و 90 حرفاً).',
+  'أول 120 حرفاً من منشور LinkedIn قوية وتوقف التمرير قبل «عرض المزيد».',
+  'الاكتفاء بـ 2 إلى 3 هاشتاقات فقط، ووضع رابط الدراسة في التعليق الأول.',
+  'تجهيز منشور القادة للنشر خلال الساعة الذهبية الأولى (60–90 دقيقة).',
+  'تجهيز استطلاع الـ 48 ساعة (خيارات ≤ 30 حرفاً) لتفعيل نقاش المجتمع.'
+];
 
 /** Ensures older localStorage entries gracefully adopt newly added executive fields */
 const hydrateIssue = (raw: Partial<IssueData>): IssueData => {
@@ -348,6 +810,8 @@ const hydrateIssue = (raw: Partial<IssueData>): IssueData => {
   return {
     ...fallback,
     ...raw,
+    studyType: raw.studyType || fallback.studyType,
+    slideScales: raw.slideScales || {},
     slide1: { ...fallback.slide1, ...(raw.slide1 || {}) },
     slide2: { ...fallback.slide2, ...(raw.slide2 || {}) },
     slide3: {
@@ -365,10 +829,24 @@ const hydrateIssue = (raw: Partial<IssueData>): IssueData => {
     whatsappSummary: { ...fallback.whatsappSummary, ...(raw.whatsappSummary || {}) },
     publishingKit: {
       linkedinOfficial: raw.publishingKit?.linkedinOfficial ?? fallback.publishingKit.linkedinOfficial,
+      firstComment: raw.publishingKit?.firstComment ?? fallback.publishingKit.firstComment,
       leadershipPost: raw.publishingKit?.leadershipPost ?? fallback.publishingKit.leadershipPost,
       seoFileName:
         raw.publishingKit?.seoFileName ||
         `SWWC-BlindSpot-${(raw.issueNumber || '02').replace('#', '')}-Executive-Brief.pdf`,
+      xThread:
+        Array.isArray(raw.publishingKit?.xThread) && raw.publishingKit.xThread.length > 0
+          ? raw.publishingKit.xThread
+          : fallback.publishingKit.xThread,
+      linkedinPoll: raw.publishingKit?.linkedinPoll
+        ? {
+            question: raw.publishingKit.linkedinPoll.question || fallback.publishingKit.linkedinPoll.question,
+            options:
+              Array.isArray(raw.publishingKit.linkedinPoll.options) && raw.publishingKit.linkedinPoll.options.length > 0
+                ? raw.publishingKit.linkedinPoll.options
+                : fallback.publishingKit.linkedinPoll.options
+          }
+        : fallback.publishingKit.linkedinPoll,
       managerPitch: raw.publishingKit?.managerPitch
         ? { ...fallback.publishingKit.managerPitch, ...raw.publishingKit.managerPitch }
         : legacyPitch
@@ -396,6 +874,8 @@ const computeNextIssueNumber = (list: IssueData[]): string => {
 // ============================================================================
 
 const STORAGE_KEY = 'swwc_blindspot_studio_v1';
+const IMPACT_STORAGE_KEY = 'swwc_blindspot_impact_logs_v1';
+const CHECKLIST_STORAGE_KEY = 'swwc_blindspot_checklist_v1';
 const APP_SECRET_SESSION_KEY = 'swwc_app_shared_secret';
 const MAX_HISTORY = 50;
 const IBM_PLEX_ARABIC_CSS_URL =
@@ -825,6 +1305,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   onOverflowChange
 }) => {
   const isDarkSlide = slideIndex === 0 || slideIndex === 6;
+  const slideScale = issue.slideScales?.[slideIndex] ?? 1;
   const slideRootRef = useRef<HTMLDivElement>(null);
   const slideBodyRef = useRef<HTMLDivElement>(null);
 
@@ -850,23 +1331,23 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     if (slideBodyRef.current) observer.observe(slideBodyRef.current);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-  }, [editable, issue, slideIndex, onOverflowChange]);
+  // SLIDE 4: VISUAL DIAGNOSIS (5 DYNAMIC TEMPLATES)
+  if (slideIndex === 3) {
+    const { template, leftTitle, leftItems, rightTitle, rightItems, cards } = issue.slide4;
 
-  const renderSlideHeader = () => (
-    <div
-      className="flex items-center justify-between w-full pb-6 border-b shrink-0"
-      style={{ borderColor: isDarkSlide ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)' }}
-    >
-      <div className="flex items-center gap-4">
-        <span
-          className="px-4 py-1.5 rounded-full text-2xl font-semibold"
-          style={{
-            backgroundColor: isDarkSlide ? 'rgba(255,255,255,0.1)' : '#0B132B',
-            color: '#FFFFFF'
-          }}
+    return (
+      <div
+        ref={slideRootRef}
+        dir="rtl"
+        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start overflow-hidden"
+        style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
+      >
+        {renderSlideHeader()}
+
+        <div
+          ref={slideBodyRef}
+          className="flex-1 flex flex-col justify-center gap-8 py-6"
+          style={slideScale < 1 ? { transform: `scale(${slideScale})`, transformOrigin: 'top center' } : undefined}
         >
           <BidiText text={issue.issueNumber} />
         </span>
@@ -1449,6 +1930,38 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
               ))}
             </div>
           )}
+
+          {template === 'qualitative-themes' && (
+            <div className="flex flex-col gap-5 mt-1">
+              <div className="inline-flex self-start items-center gap-2.5 px-4 py-2 rounded-xl bg-[#D97706]/15 border border-[#D97706]/40 text-[#8A5E14] text-xl font-bold">
+                <span>دراسة نوعية — لفهم العمق السياقي لا التعميم الإحصائي</span>
+              </div>
+              <div className="grid grid-cols-2 gap-5">
+                {cards.slice(0, 4).map((card, idx) => (
+                  <div
+                    key={idx}
+                    className="p-6 rounded-2xl bg-white border border-[#0F172A]/10 border-s-8 border-s-[#0B132B] shadow-sm flex flex-col gap-2.5"
+                  >
+                    <EditableText
+                      value={card.title}
+                      onChange={(v) => setField(`slide4.cards[${idx}].title`, v)}
+                      editable={editable}
+                      className="text-[26px] font-bold text-[#0B132B]"
+                      style={{ lineHeight: 1.35 }}
+                    />
+                    <EditableText
+                      value={card.description}
+                      onChange={(v) => setField(`slide4.cards[${idx}].description`, v)}
+                      editable={editable}
+                      multiline
+                      className="text-[23px] text-[#475569]"
+                      style={{ lineHeight: 1.6 }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {renderSlideFooter()}
@@ -1695,6 +2208,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   }
 
   // SLIDE 7: CLOSING & CTA (NAVY)
+  const closingMode = issue.slide7.closingMode || 'standard';
   return (
     <div
       ref={slideRootRef}
@@ -1704,7 +2218,11 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     >
       {renderSlideHeader()}
 
-      <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-6">
+      <div
+        ref={slideBodyRef}
+        className="flex-1 flex flex-col justify-center gap-6 py-5"
+        style={slideScale < 1 ? { transform: `scale(${slideScale})`, transformOrigin: 'top center' } : undefined}
+      >
         <EditableText
           value={issue.slide7.eyebrow}
           onChange={(v) => setField('slide7.eyebrow', v)}
@@ -1712,19 +2230,19 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           className="text-2xl font-bold text-[#D97706]"
         />
 
-        <div className="p-8 rounded-3xl bg-[#131F42] border border-white/10">
+        <div className="p-7 rounded-3xl bg-[#131F42] border border-white/10">
           <EditableText
             as="h2"
             value={`«${issue.slide7.quote}»`}
             onChange={(v) => setField('slide7.quote', v.replace(/^[«"]|[»"]$/g, ''))}
             editable={editable}
             multiline
-            className="text-[42px] font-bold text-white"
+            className="text-[38px] font-bold text-white"
             style={{ lineHeight: 1.4 }}
           />
         </div>
 
-        <div className="p-8 rounded-3xl bg-[#F8F7F3] text-[#0F172A] flex flex-col gap-3">
+        <div className="p-7 rounded-3xl bg-[#F8F7F3] text-[#0F172A] flex flex-col gap-2.5">
           <EditableText
             value={issue.slide7.ctaLabel}
             onChange={(v) => setField('slide7.ctaLabel', v)}
@@ -1737,10 +2255,59 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
             onChange={(v) => setField('slide7.discussionQuestion', v)}
             editable={editable}
             multiline
-            className="text-[31px] font-bold text-[#0B132B]"
+            className="text-[29px] font-bold text-[#0B132B]"
             style={{ lineHeight: 1.5 }}
           />
         </div>
+
+        {closingMode === 'community-voice' && (
+          <div className="p-6 rounded-2xl bg-[#131F42] border border-[#D97706]/50 flex flex-col gap-2">
+            <span className="text-[20px] font-bold text-[#D97706]">صوت مجتمع SWWC • نتائج الاستطلاع السابق</span>
+            <EditableText
+              value={issue.slide7.communityVoiceHeadline || ''}
+              onChange={(v) => setField('slide7.communityVoiceHeadline', v)}
+              editable={editable}
+              multiline
+              className="text-[23px] font-bold text-white"
+              style={{ lineHeight: 1.45 }}
+            />
+            <EditableText
+              value={issue.slide7.communityVoiceInsight || ''}
+              onChange={(v) => setField('slide7.communityVoiceInsight', v)}
+              editable={editable}
+              multiline
+              className="text-[20px] text-[#CBD5E1]"
+              style={{ lineHeight: 1.5 }}
+            />
+          </div>
+        )}
+
+        {closingMode === 'guest-expert' && (
+          <div className="p-6 rounded-2xl bg-[#131F42] border border-[#0F766E]/60 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <EditableText
+                value={issue.slide7.guestExpertName || 'خبير ضيف'}
+                onChange={(v) => setField('slide7.guestExpertName', v)}
+                editable={editable}
+                className="text-[22px] font-bold text-[#D97706]"
+              />
+              <EditableText
+                value={issue.slide7.guestExpertRole || ''}
+                onChange={(v) => setField('slide7.guestExpertRole', v)}
+                editable={editable}
+                className="text-[19px] text-[#CBD5E1]"
+              />
+            </div>
+            <EditableText
+              value={`«${issue.slide7.guestExpertQuote || ''}»`}
+              onChange={(v) => setField('slide7.guestExpertQuote', v.replace(/^[«"]|[»"]$/g, ''))}
+              editable={editable}
+              multiline
+              className="text-[22px] font-medium text-white"
+              style={{ lineHeight: 1.5 }}
+            />
+          </div>
+        )}
 
         <div className="p-5 rounded-2xl bg-[#131F42]/85 border border-white/15 flex flex-col gap-1.5">
           <EditableText
@@ -1760,7 +2327,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex items-center justify-between pt-1">
           <EditableText
             value={issue.slide7.attribution}
             onChange={(v) => setField('slide7.attribution', v)}
@@ -1923,6 +2490,7 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
 }) => {
   const [topic, setTopic] = useState('');
   const [studySummary, setStudySummary] = useState('');
+  const [studyType, setStudyType] = useState<StudyMethodology>('prisma');
   const [slide4Template, setSlide4Template] = useState<Slide4Template>('comparison-matrix');
   const [slide5ChartType, setSlide5ChartType] = useState<Slide5ChartType>('horizontal-bars');
   const [appSecret, setAppSecret] = useState<string>(() => {
@@ -1970,6 +2538,7 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
     const requestBody = {
       topic: trimmedTopic,
       studySummary: trimmedSummary,
+      studyType,
       slide4Template,
       slide5ChartType,
       nextIssueNumber
@@ -2010,6 +2579,7 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
           title: parsed.title || trimmedTopic,
           subtitle: parsed.subtitle || '',
           seriesTag: 'سلسلة النقطة العمياء',
+          studyType,
           createdAt: new Date().toISOString(),
           slide1: parsed.slide1,
           slide2: parsed.slide2,
@@ -2112,33 +2682,33 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-bold text-[#0F172A]">
-                ملخص الدراسة أو الأرقام والإحصائيات (اختياري)
-              </label>
-              <span className="text-xs text-[#475569]">
-                <bdi dir="ltr">{studySummary.length} / 4000</bdi>
-              </span>
-            </div>
-            <textarea
-              rows={4}
-              maxLength={4000}
-              value={studySummary}
-              onChange={(e) => setStudySummary(e.target.value)}
-              placeholder="الصق هنا أبرز نتائج الدراسة أو النسب المئوية التي ترغب في بنائها داخل الشرائح والمخطط البياني..."
-              className="w-full rounded-xl border border-[#0F172A]/15 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#0B132B] focus:outline-none resize-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-[#0F172A]">قالب الشريحة 4 (التشخيص البصري)</label>
+              <label className="text-sm font-bold text-[#0F172A]">المنهجية العلمية</label>
+              <select
+                value={studyType}
+                onChange={(e) => {
+                  const nextType = e.target.value as StudyMethodology;
+                  setStudyType(nextType);
+                  if (nextType === 'qualitative') setSlide4Template('qualitative-themes');
+                }}
+                className="rounded-xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#0B132B] focus:outline-none"
+              >
+                <option value="prisma">مراجعة منهجية (PRISMA)</option>
+                <option value="qualitative">دراسة نوعية (Qualitative)</option>
+                <option value="survey">مسح ومقارنة معيارية</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-bold text-[#0F172A]">قالب الشريحة 4</label>
               <select
                 value={slide4Template}
                 onChange={(e) => setSlide4Template(e.target.value as Slide4Template)}
                 className="rounded-xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#0B132B] focus:outline-none"
               >
                 <option value="comparison-matrix">مصفوفة مقارنة عمودين</option>
+                <option value="qualitative-themes">خريطة محاور نوعية (4 محاور)</option>
                 <option value="iceberg">جبل جليد (ظاهر وخفي)</option>
                 <option value="triad-breakdown">تفكيك ثلاثي</option>
                 <option value="step-pathway">مسار خطوات متسلسلة</option>
@@ -2146,7 +2716,7 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-bold text-[#0F172A]">قالب الرسم البياني (الشريحة 5)</label>
+              <label className="text-sm font-bold text-[#0F172A]">قالب الرسم البياني (5)</label>
               <select
                 value={slide5ChartType}
                 onChange={(e) => setSlide5ChartType(e.target.value as Slide5ChartType)}
@@ -2249,61 +2819,61 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((item) => hydrateIssue(item));
+          const hydrated = parsed.map((item) => hydrateIssue(item));
+          const existingIds = new Set(hydrated.map((i) => i.id));
+          const missingPresets = createPresetLibrary().filter((p) => !existingIds.has(p.id));
+          return [...hydrated, ...missingPresets];
         }
       }
     } catch {
-      // fallback to sample
+      // fallback to preset library
     }
-    return [createSampleIssue()];
+    return createPresetLibrary();
   });
+
+  const [impactLogs, setImpactLogs] = useState<ImpactLog[]>(() => {
+    try {
+      const saved = localStorage.getItem(IMPACT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return createDefaultImpactLogs();
+  });
+
+  const [checklistStates, setChecklistStates] = useState<boolean[]>(() => {
+    try {
+      const saved = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length === PRE_PUBLISH_CHECKLIST.length) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return PRE_PUBLISH_CHECKLIST.map(() => false);
+  });
+
+  const [ramadanMode, setRamadanMode] = useState<boolean>(false);
+  const [newLogForm, setNewLogForm] = useState({
+    issueNumber: '#04',
+    topic: '',
+    impressions: 3500,
+    saves: 120,
+    completionRate: 70,
+    deepComments: 22,
+    vipCount: 15,
+    vipSector: 'جهات حكومية وشبه حكومية',
+    pollVotes: 160,
+    pollWinner: ''
+  });
+  const [selectedLoopLogId, setSelectedLoopLogId] = useState<string>('');
 
   const [activeIssueId, setActiveIssueId] = useState<string>(() => issues[0]?.id || '');
-  const [viewMode, setViewMode] = useState<'slides' | 'summary' | 'kit'>('slides');
-  const [slideLayout, setSlideLayout] = useState<'carousel' | 'grid'>('carousel');
-  const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
-  const [mobilePreview, setMobilePreview] = useState<boolean>(false);
-  const [editMode, setEditMode] = useState<boolean>(false);
-  const [exportMenuOpen, setExportMenuOpen] = useState<boolean>(false);
-  const [aiModalOpen, setAiModalOpen] = useState<boolean>(false);
-  const [sidebarOpenMobile, setSidebarOpenMobile] = useState<boolean>(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  const [history, setHistory] = useState<{ past: IssueData[]; future: IssueData[] }>({
-    past: [],
-    future: []
-  });
-
-  const [deleteConfirmIssue, setDeleteConfirmIssue] = useState<IssueData | null>(null);
-  const [isSlideOverflowing, setIsSlideOverflowing] = useState<boolean>(false);
-
-  const [exportSelectModal, setExportSelectModal] = useState<'pdf' | 'zip' | null>(null);
-  const [selectedExportSlides, setSelectedExportSlides] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
-  const [includeWhatsAppInZip, setIncludeWhatsAppInZip] = useState<boolean>(true);
-  const [exportQuality, setExportQuality] = useState<ExportQuality>(2);
-
-  const [isExporting, setIsExporting] = useState<boolean>(false);
-  const [exportProgress, setExportProgress] = useState<{ label: string; percent: number } | null>(null);
-  const [captureTarget, setCaptureTarget] = useState<{ type: 'slide' | 'whatsapp'; slideIndex?: number } | null>(
-    null
-  );
-  const captureContainerRef = useRef<HTMLDivElement>(null);
-  const jsonInputRef = useRef<HTMLInputElement>(null);
-  const exportMenuRef = useRef<HTMLDivElement>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(issues));
-    } catch {
-      // ignore quota errors
-    }
-  }, [issues]);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
-        setExportMenuOpen(false);
+  const [viewMode, setViewMode] = useState<'slides' | 'summary' | 'kit' | 'impact'>('slides');
       }
     };
     document.addEventListener('mousedown', handler);
@@ -2316,28 +2886,28 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (activeIssue && activeIssue.id !== activeIssueId) {
-      setActiveIssueId(activeIssue.id);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(issues));
+    } catch {
+      // ignore quota errors
     }
-  }, [activeIssue, activeIssueId]);
+  }, [issues]);
 
   useEffect(() => {
-    setHistory({ past: [], future: [] });
-  }, [activeIssueId]);
+    try {
+      localStorage.setItem(IMPACT_STORAGE_KEY, JSON.stringify(impactLogs));
+    } catch {
+      // ignore
+    }
+  }, [impactLogs]);
 
   useEffect(() => {
-    if (!editMode || viewMode !== 'slides' || slideLayout !== 'carousel') {
-      setIsSlideOverflowing(false);
+    try {
+      localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checklistStates));
+    } catch {
+      // ignore
     }
-  }, [editMode, viewMode, slideLayout, activeSlideIdx, activeIssueId]);
-
-  const setField: SetFieldFn = useCallback(
-    (path: string, value: unknown) => {
-      if (!activeIssue || isExporting) return;
-      const snapshot = activeIssue;
-      setHistory((h) => ({
-        past: [...h.past.slice(-(MAX_HISTORY - 1)), snapshot],
-        future: []
+  }, [checklistStates]);
       }));
       setIssues((prevList) =>
         prevList.map((item) => {
@@ -2733,18 +3303,31 @@ export default function App() {
       });
       const kitText = `حقيبة النشر التنفيذية — ${activeIssue.seriesTag} ${activeIssue.issueNumber}: ${activeIssue.title}
 اسم ملف PDF المقترح لمحركات البحث: ${activeIssue.publishingKit.seoFileName}
-التوقيت المقترح للنشر: الأحد – الثلاثاء • 8:00–10:30 ص بتوقيت الرياض
+التوقيت المقترح للنشر: ${ramadanMode ? 'رمضان: 10:00 م – 1:00 ص بتوقيت الرياض' : 'الأحد – الثلاثاء • 8:00–10:30 ص بتوقيت الرياض'}
 ============================================================
 
 [1] منشور LinkedIn الرسمي:
 ------------------------------------------------------------
 ${activeIssue.publishingKit.linkedinOfficial}
 
-[2] منشور القادة والتنفيذيين:
+[2] التعليق الأول المثبّت (رابط المرجع العلمي):
+------------------------------------------------------------
+${activeIssue.publishingKit.firstComment}
+
+[3] منشور القادة والتنفيذيين (الساعة الذهبية الأولى):
 ------------------------------------------------------------
 ${activeIssue.publishingKit.leadershipPost}
 
-[3] سيناريو العرض على المدير (خطة 90 يوماً):
+[4] استطلاع الرأي بعد 48 ساعة (LinkedIn Poll):
+------------------------------------------------------------
+السؤال: ${activeIssue.publishingKit.linkedinPoll.question}
+${activeIssue.publishingKit.linkedinPoll.options.map((o, i) => `${i + 1}. ${o}`).join('\n')}
+
+[5] سلسلة منصة X (5 تغريدات):
+------------------------------------------------------------
+${activeIssue.publishingKit.xThread.join('\n\n---\n\n')}
+
+[6] سيناريو العرض على المدير (خطة 90 يوماً):
 ------------------------------------------------------------
 • الافتتاحية (30 ثانية):
 ${activeIssue.publishingKit.managerPitch.opening30s}
@@ -2822,6 +3405,81 @@ ${activeIssue.publishingKit.managerPitch.kpis}
     return lines.join('\n');
   }, [activeIssue?.publishingKit.linkedinOfficial]);
 
+  const linkedinDiagnostics = useMemo(() => {
+    const text = activeIssue?.publishingKit.linkedinOfficial || '';
+    const words = countWords([text]);
+    const hashtags = text.match(/#[\w\u0600-\u06FF_]+/g) || [];
+    const seoLen = (activeIssue?.publishingKit.seoFileName || '').length;
+    const hasLinkInBody = /https?:\/\//i.test(text);
+    return {
+      words,
+      hashtagsCount: hashtags.length,
+      seoLen,
+      hasLinkInBody,
+      hook120: text.replace(/\s+/g, ' ').trim().slice(0, 120)
+    };
+  }, [activeIssue?.publishingKit.linkedinOfficial, activeIssue?.publishingKit.seoFileName]);
+
+  const impactSummary = useMemo(() => {
+    const totalIssues = impactLogs.length;
+    const totalSaves = impactLogs.reduce((s, l) => s + (l.saves || 0), 0);
+    const avgCompletion = totalIssues
+      ? Math.round(impactLogs.reduce((s, l) => s + (l.completionRate || 0), 0) / totalIssues)
+      : 0;
+    const totalVip = impactLogs.reduce((s, l) => s + (l.vipCount || 0), 0);
+    return { totalIssues, totalSaves, avgCompletion, totalVip };
+  }, [impactLogs]);
+
+  const handleExportImpactCSV = () => {
+    const headers = [
+      'Issue',
+      'Topic',
+      'Impressions',
+      'Saves_4x',
+      'Completion_Pct',
+      'Deep_Comments',
+      'VIP_Count_PDPL',
+      'Top_VIP_Sector',
+      'Poll_Votes',
+      'Poll_Winner',
+      'Weighted_Score'
+    ];
+    const rows = impactLogs.map((l) => {
+      const score = l.saves * 4 + l.deepComments * 3 + l.vipCount * 5 + l.completionRate;
+      return [
+        l.issueNumber,
+        `"${l.topic.replace(/"/g, '""')}"`,
+        l.impressions,
+        l.saves,
+        l.completionRate,
+        l.deepComments,
+        l.vipCount,
+        `"${l.vipSector.replace(/"/g, '""')}"`,
+        l.pollVotes,
+        `"${l.pollWinner.replace(/"/g, '""')}"`,
+        score
+      ].join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    triggerBlobDownload(
+      new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+      `SWWC-Community-Impact-ROI-${new Date().toISOString().slice(0, 10)}.csv`
+    );
+  };
+
+  const handleCloseTheLoop = (log: ImpactLog) => {
+    if (!activeIssue) return;
+    setField('slide7.closingMode', 'community-voice');
+    setField('slide7.communityVoiceHeadline', log.pollWinner || `نتيجة العدد ${log.issueNumber}: ${log.pollVotes} صوتاً`);
+    setField(
+      'slide7.communityVoiceInsight',
+      `خلاصة تفاعل ${log.vipCount} من القيادات والمختصين (${log.vipSector}) • ${log.saves} عملية حفظ.`
+    );
+    setViewMode('slides');
+    setSlideLayout('carousel');
+    setActiveSlideIdx(6);
+  };
+
   return (
     <div dir="rtl" className="min-h-screen flex flex-col bg-[#ECEBE6] text-[#0F172A] selection:bg-[#D97706]/20">
       {/* ZONE 1: STICKY HEADER (60px) */}
@@ -2849,14 +3507,15 @@ ${activeIssue.publishingKit.managerPitch.kpis}
           {[
             { id: 'slides', label: 'الشرائح الـ 7', icon: Layers },
             { id: 'summary', label: 'بطاقة الملخص', icon: Share2 },
-            { id: 'kit', label: 'حقيبة النشر', icon: Briefcase }
+            { id: 'kit', label: 'حقيبة النشر', icon: Briefcase },
+            { id: 'impact', label: 'الأثر والمجتمع', icon: BarChart3 }
           ].map((tab) => {
             const Icon = tab.icon;
             const active = viewMode === tab.id;
             return (
               <button
                 key={tab.id}
-                onClick={() => setViewMode(tab.id as 'slides' | 'summary' | 'kit')}
+                onClick={() => setViewMode(tab.id as 'slides' | 'summary' | 'kit' | 'impact')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-[#0B132B] text-white shadow-sm'
@@ -3153,10 +3812,30 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                           </span>
 
                           {editMode && isSlideOverflowing && (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C] border border-[#B91C1C]/35">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C] border border-[#B91C1C]/35">
                               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                               <span>النص طويل</span>
-                            </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const cur = activeIssue.slideScales?.[activeSlideIdx] ?? 1;
+                                  setField(`slideScales.${activeSlideIdx}`, Math.max(0.84, Number((cur - 0.05).toFixed(2))));
+                                }}
+                                className="ms-1 px-2 py-0.5 rounded-md bg-[#B91C1C] text-white text-[11px] hover:bg-[#991B1B]"
+                              >
+                                تقليص ذكي
+                              </button>
+                            </div>
+                          )}
+
+                          {(activeIssue.slideScales?.[activeSlideIdx] ?? 1) < 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setField(`slideScales.${activeSlideIdx}`, 1)}
+                              className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#ECEBE6] text-[#475569] hover:bg-[#0B132B] hover:text-white transition-colors"
+                            >
+                              حجم 100%
+                            </button>
                           )}
                         </>
                       )}
@@ -3188,6 +3867,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                             className="rounded-lg bg-white border border-[#D97706]/40 px-2.5 py-1 text-xs text-[#0F172A] font-semibold"
                           >
                             <option value="comparison-matrix">مصفوفة مقارنة عمودين</option>
+                            <option value="qualitative-themes">خريطة محاور نوعية (4 محاور)</option>
                             <option value="iceberg">جبل جليد</option>
                             <option value="triad-breakdown">تفكيك ثلاثي</option>
                             <option value="step-pathway">مسار خطوات</option>
@@ -3205,6 +3885,20 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                             <option value="horizontal-bars">أعمدة أفقية مقارنة</option>
                             <option value="stacked-bar">شريط نسبي مكدّس</option>
                             <option value="vertical-timeline">أعمدة رأسية زمنية</option>
+                          </select>
+                        </div>
+                      )}
+                      {slideLayout === 'carousel' && activeSlideIdx === 6 && (
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold">بطاقة الخاتمة:</span>
+                          <select
+                            value={activeIssue.slide7.closingMode || 'standard'}
+                            onChange={(e) => setField('slide7.closingMode', e.target.value as ClosingSpotlightMode)}
+                            className="rounded-lg bg-white border border-[#D97706]/40 px-2.5 py-1 text-xs text-[#0F172A] font-semibold"
+                          >
+                            <option value="standard">قياسية (المرجع فقط)</option>
+                            <option value="community-voice">صوت المجتمع (نتائج الاستطلاع)</option>
+                            <option value="guest-expert">الخبير الضيف</option>
                           </select>
                         </div>
                       )}
@@ -3356,14 +4050,31 @@ ${activeIssue.publishingKit.managerPitch.kpis}
               {viewMode === 'kit' && (
                 <div className="w-full max-w-4xl flex flex-col gap-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-4 flex flex-col gap-1.5">
-                      <span className="text-xs font-bold text-[#0F766E]">التوقيت المقترح للنشر</span>
-                      <div className="inline-flex items-center gap-2 text-sm font-bold text-[#0B132B]">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0" />
-                        <span>
-                          <BidiText text="الأحد – الثلاثاء • 8:00–10:30 ص بتوقيت الرياض" />
-                        </span>
+                    <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-4 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#0F766E]">نوافذ النشر المثلى (الرياض UTC+3)</span>
+                        <button
+                          type="button"
+                          onClick={() => setRamadanMode((r) => !r)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                            ramadanMode
+                              ? 'bg-[#0B132B] text-[#D97706] border-[#0B132B]'
+                              : 'bg-white text-[#475569] border-[#0F172A]/15 hover:bg-[#ECEBE6]'
+                          }`}
+                        >
+                          {ramadanMode ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                          <span>{ramadanMode ? 'وضع رمضان مفعّل' : 'وضع رمضان'}</span>
+                        </button>
                       </div>
+                      {ramadanMode ? (
+                        <div className="text-xs text-[#0B132B] leading-relaxed font-semibold">
+                          <BidiText text="الذروة الذهبية: 10:00 م – 1:00 ص (بعد التراويح) • تجنّب 3:00 ع – 8:30 م." />
+                        </div>
+                      ) : (
+                        <div className="text-xs text-[#0B132B] leading-relaxed font-semibold">
+                          <BidiText text="LinkedIn: الأحد–الثلاثاء (8:00–10:30 ص) • منصة X وواتساب: 9:00–11:00 م." />
+                        </div>
+                      )}
                     </div>
 
                     <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-4 flex flex-col gap-2">
@@ -3371,21 +4082,32 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                         <span className="text-xs font-bold text-[#475569]">
                           <BidiText text="اسم ملف PDF المحسّن لمحركات البحث (SEO)" />
                         </span>
-                        <button
-                          onClick={() => handleCopyText('seoFileName', activeIssue.publishingKit.seoFileName)}
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                            copiedKey === 'seoFileName'
-                              ? 'bg-[#ECFDF5] text-[#0F766E]'
-                              : 'bg-[#ECEBE6] text-[#0F172A] hover:bg-[#0B132B] hover:text-white'
-                          }`}
-                        >
-                          {copiedKey === 'seoFileName' ? (
-                            <Check className="w-3.5 h-3.5" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                          <span>{copiedKey === 'seoFileName' ? 'تم النسخ' : 'نسخ'}</span>
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                              linkedinDiagnostics.seoLen >= 5 && linkedinDiagnostics.seoLen <= 90
+                                ? 'bg-[#ECFDF5] text-[#0F766E]'
+                                : 'bg-[#FEF2F2] text-[#B91C1C]'
+                            }`}
+                          >
+                            <bdi dir="ltr">{linkedinDiagnostics.seoLen}/90</bdi>
+                          </span>
+                          <button
+                            onClick={() => handleCopyText('seoFileName', activeIssue.publishingKit.seoFileName)}
+                            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                              copiedKey === 'seoFileName'
+                                ? 'bg-[#ECFDF5] text-[#0F766E]'
+                                : 'bg-[#ECEBE6] text-[#0F172A] hover:bg-[#0B132B] hover:text-white'
+                            }`}
+                          >
+                            {copiedKey === 'seoFileName' ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                            <span>{copiedKey === 'seoFileName' ? 'تم النسخ' : 'نسخ'}</span>
+                          </button>
+                        </div>
                       </div>
                       <input
                         type="text"
@@ -3397,23 +4119,40 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-white border border-[#D97706]/40 shadow-sm p-4 flex flex-col gap-2.5">
+                  {/* LINKEDIN ALGORITHM GUARDRAILS & HOOK PREVIEW */}
+                  <div className="rounded-2xl bg-white border border-[#D97706]/40 shadow-sm p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-xs font-bold text-[#8A5E14]">
-                        <BidiText text="معاينة السطرين الأولين (Hook) قبل زر «عرض المزيد»" />
+                        <BidiText text="فاحص خوارزمية LinkedIn ومعاينة أول 120 حرفاً قبل «عرض المزيد»" />
                       </span>
-                      <span
-                        className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                          linkedinHookLines.length <= 210
-                            ? 'bg-[#ECFDF5] text-[#0F766E]'
-                            : 'bg-[#FEF2F2] text-[#B91C1C]'
-                        }`}
-                      >
-                        <BidiText text={`${linkedinHookLines.length} / 210 حرف`} />
-                      </span>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                            linkedinDiagnostics.words >= 80 && linkedinDiagnostics.words <= 210
+                              ? 'bg-[#ECFDF5] text-[#0F766E]'
+                              : 'bg-[#D97706]/15 text-[#8A5E14]'
+                          }`}
+                        >
+                          <BidiText text={`${linkedinDiagnostics.words} كلمة (المثالي 100–200)`} />
+                        </span>
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                            linkedinDiagnostics.hashtagsCount >= 2 && linkedinDiagnostics.hashtagsCount <= 3
+                              ? 'bg-[#ECFDF5] text-[#0F766E]'
+                              : 'bg-[#FEF2F2] text-[#B91C1C]'
+                          }`}
+                        >
+                          <BidiText text={`${linkedinDiagnostics.hashtagsCount} هاشتاقات (المثالي 2–3)`} />
+                        </span>
+                        {linkedinDiagnostics.hasLinkInBody && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C]">
+                            انقل الرابط للتعليق الأول لحماية الوصول
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <div className="rounded-xl bg-[#F8F7F3] border border-[#0F172A]/10 p-3.5 text-sm text-[#0F172A] whitespace-pre-line leading-relaxed">
-                      {linkedinHookLines || 'اكتب السطرين الأولين في منشور LinkedIn أدناه للمعاينة الفورية...'}
+                      {linkedinHookLines || linkedinDiagnostics.hook120 || 'اكتب السطرين الأولين في منشور LinkedIn أدناه للمعاينة الفورية...'}
                       <span className="text-xs font-semibold text-[#475569] ms-1">...عرض المزيد</span>
                     </div>
                   </div>
@@ -3427,11 +4166,18 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                       rows: 10
                     },
                     {
+                      key: 'firstComment' as const,
+                      title: 'التعليق الأول المثبّت (رابط المرجع العلمي — يحمي وصول المنشور)',
+                      icon: MessageSquare,
+                      value: activeIssue.publishingKit.firstComment,
+                      rows: 3
+                    },
+                    {
                       key: 'leadershipPost' as const,
-                      title: 'منشور القادة والتنفيذيين',
+                      title: 'منشور القادة والتنفيذيين (للساعة الذهبية الأولى)',
                       icon: Briefcase,
                       value: activeIssue.publishingKit.leadershipPost,
-                      rows: 7
+                      rows: 6
                     }
                   ].map((item) => {
                     const Icon = item.icon;
@@ -3471,6 +4217,166 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                       </div>
                     );
                   })}
+
+                  {/* 48-HOUR LINKEDIN POLL + X THREAD */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden flex flex-col">
+                      <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
+                        <div className="flex items-center gap-2">
+                          <Users className="w-4 h-4 text-[#0F766E]" />
+                          <h3 className="font-bold text-sm text-[#0B132B]">استطلاع الرأي بعد 48 ساعة (LinkedIn Poll)</h3>
+                        </div>
+                        <button
+                          onClick={() =>
+                            handleCopyText(
+                              'pollAll',
+                              `${activeIssue.publishingKit.linkedinPoll.question}\n\n${activeIssue.publishingKit.linkedinPoll.options
+                                .map((o, i) => `${i + 1}. ${o}`)
+                                .join('\n')}`
+                            )
+                          }
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                            copiedKey === 'pollAll'
+                              ? 'bg-[#ECFDF5] text-[#0F766E]'
+                              : 'bg-[#ECEBE6] text-[#0F172A] hover:bg-[#0B132B] hover:text-white'
+                          }`}
+                        >
+                          {copiedKey === 'pollAll' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedKey === 'pollAll' ? 'تم النسخ' : 'نسخ'}</span>
+                        </button>
+                      </div>
+                      <div className="p-4 flex flex-col gap-3">
+                        <textarea
+                          rows={2}
+                          value={activeIssue.publishingKit.linkedinPoll.question}
+                          onChange={(e) => setField('publishingKit.linkedinPoll.question', e.target.value)}
+                          className="w-full rounded-xl border border-[#0F172A]/10 bg-white p-3 text-xs font-bold text-[#0B132B] focus:border-[#0B132B] focus:outline-none resize-none"
+                        />
+                        <div className="flex flex-col gap-2">
+                          {activeIssue.publishingKit.linkedinPoll.options.map((opt, idx) => {
+                            const ok = opt.length > 0 && opt.length <= 30;
+                            return (
+                              <div key={idx} className="flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={opt}
+                                  onChange={(e) => setField(`publishingKit.linkedinPoll.options[${idx}]`, e.target.value)}
+                                  className="flex-1 rounded-lg border border-[#0F172A]/10 bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#0B132B] focus:outline-none"
+                                />
+                                <span
+                                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                                    ok ? 'bg-[#ECFDF5] text-[#0F766E]' : 'bg-[#FEF2F2] text-[#B91C1C]'
+                                  }`}
+                                >
+                                  <bdi dir="ltr">{opt.length}/30</bdi>
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* PRE-PUBLISH CHECKLIST */}
+                    <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden flex flex-col">
+                      <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
+                        <div className="flex items-center gap-2">
+                          <CheckSquare className="w-4 h-4 text-[#0F766E]" />
+                          <h3 className="font-bold text-sm text-[#0B132B]">قائمة التحقق قبل النشر في LinkedIn</h3>
+                        </div>
+                        <span className="text-xs font-bold text-[#0F766E]">
+                          <bdi dir="ltr">
+                            {checklistStates.filter(Boolean).length}/{PRE_PUBLISH_CHECKLIST.length}
+                          </bdi>
+                        </span>
+                      </div>
+                      <div className="p-4 flex flex-col gap-2">
+                        {PRE_PUBLISH_CHECKLIST.map((item, idx) => (
+                          <label
+                            key={idx}
+                            className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs transition-colors ${
+                              checklistStates[idx]
+                                ? 'bg-[#ECFDF5] border-[#0F766E]/30 text-[#0F172A]'
+                                : 'bg-white border-[#0F172A]/10 text-[#475569]'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={!!checklistStates[idx]}
+                              onChange={(e) => {
+                                const next = [...checklistStates];
+                                next[idx] = e.target.checked;
+                                setChecklistStates(next);
+                              }}
+                              className="mt-0.5 w-4 h-4 accent-[#0F766E] shrink-0"
+                            />
+                            <span className="leading-relaxed font-medium">
+                              <BidiText text={item} />
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* X THREAD (5 TWEETS) */}
+                  <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden">
+                    <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
+                      <div className="flex items-center gap-2.5">
+                        <Share2 className="w-4 h-4 text-[#0B132B]" />
+                        <h3 className="font-bold text-sm sm:text-base text-[#0B132B]">
+                          <BidiText text="سلسلة منصة X (5 تغريدات ≤ 280 حرفاً)" />
+                        </h3>
+                      </div>
+                      <button
+                        onClick={() =>
+                          handleCopyText('xThreadAll', activeIssue.publishingKit.xThread.join('\n\n---\n\n'))
+                        }
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                          copiedKey === 'xThreadAll'
+                            ? 'bg-[#ECFDF5] text-[#0F766E]'
+                            : 'bg-[#ECEBE6] text-[#0F172A] hover:bg-[#0B132B] hover:text-white'
+                        }`}
+                      >
+                        {copiedKey === 'xThreadAll' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedKey === 'xThreadAll' ? 'تم نسخ الثريد' : 'نسخ الثريد كاملاً'}</span>
+                      </button>
+                    </div>
+                    <div className="p-4 grid grid-cols-1 gap-3">
+                      {activeIssue.publishingKit.xThread.map((tweet, idx) => (
+                        <div key={idx} className="rounded-xl bg-white border border-[#0F172A]/10 p-3 flex flex-col gap-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-[#0B132B]">
+                              <BidiText text={`تغريدة ${idx + 1} من ${activeIssue.publishingKit.xThread.length}`} />
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                                  tweet.length <= 280
+                                    ? 'bg-[#ECFDF5] text-[#0F766E]'
+                                    : 'bg-[#FEF2F2] text-[#B91C1C]'
+                                }`}
+                              >
+                                <bdi dir="ltr">{tweet.length}/280</bdi>
+                              </span>
+                              <button
+                                onClick={() => handleCopyText(`tweet-${idx}`, tweet)}
+                                className="px-2 py-0.5 rounded-md bg-[#ECEBE6] hover:bg-[#0B132B] hover:text-white text-[11px] font-semibold transition-colors"
+                              >
+                                {copiedKey === `tweet-${idx}` ? 'تم' : 'نسخ'}
+                              </button>
+                            </div>
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={tweet}
+                            onChange={(e) => setField(`publishingKit.xThread[${idx}]`, e.target.value)}
+                            className="w-full rounded-lg border border-[#0F172A]/10 bg-[#F8F7F3] p-2.5 text-xs text-[#0F172A] leading-relaxed focus:bg-white focus:border-[#0B132B] focus:outline-none resize-none"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
                   <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 shadow-sm overflow-hidden">
                     <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-[#0F172A]/10">
@@ -3554,6 +4460,275 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                         </div>
                       ))}
                     </div>
+                  </div>
+                </div>
+              )}
+
+              {viewMode === 'impact' && (
+                <div className="w-full max-w-5xl flex flex-col gap-5">
+                  {/* KPI SUMMARY */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[
+                      { label: 'الأعداد الموثّقة', value: String(impactSummary.totalIssues), accent: 'text-[#0B132B]' },
+                      { label: 'مرات الحفظ Saves (وزن 4x)', value: String(impactSummary.totalSaves), accent: 'text-[#0F766E]' },
+                      { label: 'متوسط إكمال الشرائح', value: `${impactSummary.avgCompletion}%`, accent: 'text-[#0B132B]' },
+                      { label: 'تفاعل قيادات VIP (مجمّع PDPL)', value: String(impactSummary.totalVip), accent: 'text-[#D97706]' }
+                    ].map((kpi, idx) => (
+                      <div key={idx} className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-4 shadow-sm">
+                        <div className={`text-3xl font-bold ${kpi.accent}`}>
+                          <bdi dir="ltr">{kpi.value}</bdi>
+                        </div>
+                        <div className="text-xs font-semibold text-[#475569] mt-1">
+                          <BidiText text={kpi.label} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    {/* ADD NEW PERFORMANCE LOG */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!newLogForm.topic.trim()) return;
+                        const created: ImpactLog = {
+                          id: `impact-${Date.now()}`,
+                          ...newLogForm,
+                          topic: newLogForm.topic.trim(),
+                          pollWinner: newLogForm.pollWinner.trim() || 'نتائج تفاعل المجتمع قيد التحديث'
+                        };
+                        setImpactLogs((prev) => [created, ...prev]);
+                        setNewLogForm((f) => ({
+                          ...f,
+                          issueNumber: `#${String(impactLogs.length + 2).padStart(2, '0')}`,
+                          topic: '',
+                          pollWinner: ''
+                        }));
+                      }}
+                      className="lg:col-span-7 rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-5 shadow-sm flex flex-col gap-3"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#0F172A]/10 pb-3">
+                        <h3 className="font-bold text-sm sm:text-base text-[#0B132B]">تسجيل أثر عدد منشور (متوافق مع PDPL)</h3>
+                        <span className="text-[11px] font-semibold text-[#0F766E] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full">
+                          بيانات قطاعية مجمّعة فقط
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">رقم العدد</label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            value={newLogForm.issueNumber}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, issueNumber: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2 font-bold text-start"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block font-bold text-[#475569] mb-1">موضوع العدد</label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="مثال: فخ الحضور الصوري في العمل الهجين"
+                            value={newLogForm.topic}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, topic: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">المشاهدات</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={newLogForm.impressions}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, impressions: Number(e.target.value) || 0 })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#0F766E] mb-1">الحفظ Saves (4x)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={newLogForm.saves}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, saves: Number(e.target.value) || 0 })}
+                            className="w-full rounded-lg border border-[#0F766E]/40 bg-white px-3 py-2 font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">إكمال الشرائح (%)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={newLogForm.completionRate}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, completionRate: Number(e.target.value) || 0 })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">تعليقات عميقة</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={newLogForm.deepComments}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, deepComments: Number(e.target.value) || 0 })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">تفاعل VIP (مجمّع)</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={newLogForm.vipCount}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, vipCount: Number(e.target.value) || 0 })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#475569] mb-1">القطاع الأبرز</label>
+                          <select
+                            value={newLogForm.vipSector}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, vipSector: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-2.5 py-2"
+                          >
+                            <option value="جهات حكومية وشبه حكومية">جهات حكومية وشبه حكومية</option>
+                            <option value="القطاع الصحي والطبي">القطاع الصحي والطبي</option>
+                            <option value="التقنية والاتصالات">التقنية والاتصالات</option>
+                            <option value="المالية والمصارف">المالية والمصارف</option>
+                            <option value="المقرات الإقليمية والشركات الكبرى">المقرات الإقليمية والشركات الكبرى</option>
+                          </select>
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label className="block font-bold text-[#475569] mb-1">النتيجة الفائزة في استطلاع الـ 48 ساعة</label>
+                          <input
+                            type="text"
+                            placeholder="مثال: 46% اختاروا تقليص الاجتماعات كأولوية فورية"
+                            value={newLogForm.pollWinner}
+                            onChange={(e) => setNewLogForm({ ...newLogForm, pollWinner: e.target.value })}
+                            className="w-full rounded-lg border border-[#0F172A]/15 bg-white px-3 py-2"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end pt-2">
+                        <button
+                          type="submit"
+                          className="px-4 py-2 rounded-xl bg-[#0B132B] text-white text-xs font-bold hover:bg-[#131F42] transition-colors"
+                        >
+                          + حفظ في سجل الأثر
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* CLOSE THE LOOP CARD */}
+                    <div className="lg:col-span-5 rounded-2xl bg-[#0B132B] text-white p-5 shadow-sm flex flex-col justify-between gap-4">
+                      <div className="flex flex-col gap-2">
+                        <span className="self-start text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#D97706]/20 text-[#D97706] border border-[#D97706]/40">
+                          إغلاق الحلقة مع المجتمع
+                        </span>
+                        <h3 className="text-base font-bold">ضخ نتيجة الاستطلاع في شريحة الخاتمة</h3>
+                        <p className="text-xs text-[#CBD5E1] leading-relaxed">
+                          اختر عدداً من السجل لضخ نتيجة تصويت المجتمع مباشرة داخل بطاقة «صوت المجتمع» في الشريحة 7 للعدد النشط حالياً ({activeIssue.issueNumber}).
+                        </p>
+                        <select
+                          value={selectedLoopLogId || impactLogs[0]?.id || ''}
+                          onChange={(e) => setSelectedLoopLogId(e.target.value)}
+                          className="mt-2 w-full rounded-xl bg-[#131F42] border border-white/15 px-3 py-2.5 text-xs font-semibold text-white"
+                        >
+                          {impactLogs.map((l) => (
+                            <option key={l.id} value={l.id}>
+                              {l.issueNumber} — {l.topic}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={impactLogs.length === 0}
+                        onClick={() => {
+                          const target =
+                            impactLogs.find((l) => l.id === selectedLoopLogId) || impactLogs[0];
+                          if (target) handleCloseTheLoop(target);
+                        }}
+                        className="w-full py-2.5 px-4 rounded-xl bg-[#D97706] text-[#0B132B] font-bold text-xs hover:bg-[#D97706]/90 disabled:opacity-50 transition-colors"
+                      >
+                        ضخ النتيجة في الشريحة 7 ومعاينتها
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* IMPACT TABLE + CSV EXPORT */}
+                  <div className="rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/10 p-5 shadow-sm overflow-x-auto">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-[#0F172A]/10">
+                      <div>
+                        <h3 className="font-bold text-sm sm:text-base text-[#0B132B]">سجل الأثر الموثّق للإدارة العليا والرعاة</h3>
+                        <p className="text-xs text-[#475569]">
+                          <BidiText text="نقاط المرجعية = (الحفظ × 4) + (التعليقات × 3) + (VIP × 5) + نسبة الإكمال" />
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleExportImpactCSV}
+                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0F766E]/90 transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>تصدير تقرير الرعاة CSV</span>
+                      </button>
+                    </div>
+
+                    <table className="w-full text-xs text-start border-collapse">
+                      <thead>
+                        <tr className="bg-white text-[#0B132B] border-b border-[#0F172A]/10">
+                          <th className="p-3 text-start">العدد والموضوع</th>
+                          <th className="p-3 text-start">المشاهدات</th>
+                          <th className="p-3 text-start">الحفظ (4x)</th>
+                          <th className="p-3 text-start">إكمال %</th>
+                          <th className="p-3 text-start">VIP (مجمّع)</th>
+                          <th className="p-3 text-start">نقاط المرجعية</th>
+                          <th className="p-3 text-start">إجراء</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#0F172A]/10">
+                        {impactLogs.map((log) => {
+                          const score = log.saves * 4 + log.deepComments * 3 + log.vipCount * 5 + log.completionRate;
+                          return (
+                            <tr key={log.id} className="hover:bg-white/70">
+                              <td className="p-3 font-bold text-[#0B132B]">
+                                <BidiText text={`${log.issueNumber} • ${log.topic}`} />
+                              </td>
+                              <td className="p-3">
+                                <bdi dir="ltr">{log.impressions.toLocaleString('en-US')}</bdi>
+                              </td>
+                              <td className="p-3 font-bold text-[#0F766E]">
+                                <bdi dir="ltr">{log.saves}</bdi>
+                              </td>
+                              <td className="p-3">
+                                <bdi dir="ltr">{log.completionRate}%</bdi>
+                              </td>
+                              <td className="p-3">
+                                <strong className="text-[#8A5E14]">{log.vipCount}</strong> • {log.vipSector}
+                              </td>
+                              <td className="p-3 font-bold text-[#0B132B]">
+                                <bdi dir="ltr">{score}</bdi>
+                              </td>
+                              <td className="p-3">
+                                <button
+                                  type="button"
+                                  onClick={() => setImpactLogs((prev) => prev.filter((x) => x.id !== log.id))}
+                                  className="px-2 py-1 rounded-md bg-[#FEF2F2] text-[#B91C1C] font-bold hover:bg-[#B91C1C] hover:text-white transition-colors"
+                                >
+                                  حذف
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               )}
