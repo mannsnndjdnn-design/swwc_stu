@@ -5,7 +5,8 @@ const ALLOWED_SLIDE4_TEMPLATES = new Set([
   'comparison-matrix',
   'iceberg',
   'triad-breakdown',
-  'step-pathway'
+  'step-pathway',
+  'qualitative-themes'
 ]);
 
 const ALLOWED_SLIDE5_CHARTS = new Set([
@@ -13,6 +14,8 @@ const ALLOWED_SLIDE5_CHARTS = new Set([
   'stacked-bar',
   'vertical-timeline'
 ]);
+
+const ALLOWED_STUDY_TYPES = new Set(['prisma', 'qualitative', 'survey']);
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',
@@ -127,7 +130,7 @@ const RESPONSE_SCHEMA = {
               unit: { type: 'STRING' },
               color: { type: 'STRING' }
             },
-            required: ['label', 'value']
+            required: ['label', 'value', 'unit', 'color']
           }
         },
         insight: { type: 'STRING' },
@@ -206,8 +209,18 @@ const RESPONSE_SCHEMA = {
       type: 'OBJECT',
       properties: {
         linkedinOfficial: { type: 'STRING' },
+        firstComment: { type: 'STRING' },
         leadershipPost: { type: 'STRING' },
         seoFileName: { type: 'STRING' },
+        xThread: { type: 'ARRAY', items: { type: 'STRING' } },
+        linkedinPoll: {
+          type: 'OBJECT',
+          properties: {
+            question: { type: 'STRING' },
+            options: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: ['question', 'options']
+        },
         managerPitch: {
           type: 'OBJECT',
           properties: {
@@ -218,7 +231,15 @@ const RESPONSE_SCHEMA = {
           required: ['opening30s', 'pilotProposal', 'kpis']
         }
       },
-      required: ['linkedinOfficial', 'leadershipPost', 'seoFileName', 'managerPitch']
+      required: [
+        'linkedinOfficial',
+        'firstComment',
+        'leadershipPost',
+        'seoFileName',
+        'xThread',
+        'linkedinPoll',
+        'managerPitch'
+      ]
     }
   },
   required: [
@@ -236,44 +257,52 @@ const RESPONSE_SCHEMA = {
   ]
 };
 
-/** Constant-time secret comparison to prevent timing attacks */
-function isValidSharedSecret(provided: string | string[] | undefined, expected: string): boolean {
-  if (typeof provided !== 'string' || !provided) return false;
-  const providedBuf = Buffer.from(provided, 'utf8');
-  const expectedBuf = Buffer.from(expected, 'utf8');
-  if (providedBuf.length !== expectedBuf.length) return false;
-  return crypto.timingSafeEqual(providedBuf, expectedBuf);
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
-
-  const expectedSecret = process.env.APP_SHARED_SECRET;
-  if (!expectedSecret) {
-    console.error('[api/generate] APP_SHARED_SECRET is not configured on the server.');
-    return res.status(500).json({ error: 'إعدادات الحماية على الخادم غير مكتملة.' });
-  }
-
-  const providedSecret = req.headers['x-app-secret'];
-  if (!isValidSharedSecret(providedSecret, expectedSecret)) {
-    return res.status(401).json({ error: 'غير مصرح بالوصول.' });
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'الطريقة غير مسموح بها. استخدم POST فقط.' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.error('[api/generate] GEMINI_API_KEY is not configured on the server.');
-    return res.status(500).json({ error: 'إعدادات الخدمة على الخادم غير مكتملة.' });
+    console.error('[api/generate] Missing GEMINI_API_KEY environment variable');
+    return res.status(500).json({ error: 'إعدادات الخادم غير مكتملة (مفتاح الذكاء الاصطناعي مفقود).' });
   }
 
-  const { topic, studySummary = '', slide4Template, slide5ChartType, nextIssueNumber } = req.body || {};
+  const expectedSecret = process.env.APP_SHARED_SECRET;
+  if (expectedSecret) {
+    const provided = Array.isArray(req.headers['x-app-secret'])
+      ? req.headers['x-app-secret'][0]
+      : req.headers['x-app-secret'] || '';
+    if (!provided || !safeEqual(provided, expectedSecret)) {
+      return res.status(401).json({ error: 'غير مصرّح بالوصول. يرجى التحقق من رمز الحماية (x-app-secret).' });
+    }
+  }
+
+  const {
+    topic,
+    studySummary = '',
+    studyType = 'prisma',
+    slide4Template,
+    slide5ChartType,
+    nextIssueNumber
+  } = req.body || {};
 
   if (typeof topic !== 'string' || !topic.trim() || topic.trim().length > 200) {
     return res.status(400).json({ error: 'عنوان العدد مطلوب ويجب ألا يتجاوز 200 حرف.' });
   }
   if (typeof studySummary !== 'string' || studySummary.length > 4000) {
     return res.status(400).json({ error: 'ملخص الدراسة يجب ألا يتجاوز 4000 حرف.' });
+  }
+  if (!ALLOWED_STUDY_TYPES.has(studyType)) {
+    return res.status(400).json({ error: 'نوع المنهجية العلمية غير صالح.' });
   }
   if (!ALLOWED_SLIDE4_TEMPLATES.has(slide4Template)) {
     return res.status(400).json({ error: 'قالب الشريحة 4 غير صالح.' });
@@ -285,65 +314,83 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'رقم العدد غير صالح.' });
   }
 
+  const methodologyGuidance =
+    studyType === 'qualitative'
+‎      ? 'الدراسة نوعية (Qualitative): التزم بعدم التعميم الإحصائي، وأوضح أن النتائج لفهم العمق السياقي والميداني، واملأ 4 محاور في slide4.cards.'
+      : studyType === 'survey'
+‎      ? 'الدراسة مسح ميداني/مقارنة معيارية (Survey): وضّح الفجوة المقارنة والارتباط الرصدي دون ادعاء سببية تجريبية غير مثبتة.'
+‎      : 'الدراسة مراجعة منهجية (PRISMA): ميّز بوضوح بين الدليل التجريبي المباشر والارتباط الرصدي.';
+
   const systemInstruction = `أنت رئيس تحرير تنفيذي ومستشار قيادة وموارد بشرية متخصص في سوق العمل السعودي ومؤتمر SWWC للرفاهية في بيئة العمل.
-مهمتك: توليد عدد كامل وجاهز للنشر من سلسلة «النقطة العمياء» بصيغة JSON مطابقة تماماً للـ Schema.
-قواعد صارمة:
-- اللغة: عربية تنفيذية راقية، حادة، واضحة، خالية من الحشو الإنشائي والمبالغات.
-- طول النص: حافظ على كل شريحة مركزة (أقل من 45 كلمة للشريحة الواحدة).
-- الأمانة العلمية: لا تختلق مراجع علمية أو إحصاءات؛ إن لم تتوفر بيانات موثوقة اكتب [يحتاج مصدر] مكان الرقم أو المرجع.
-- الشريحة 1: أضف شارة دليل علمي دقيقة ومقارنة سريعة (ما يظهر في تقارير المدير مقابل ما يحدث في النقطة العمياء).
-- الشريحة 3: اربطها بواقع بيئة العمل السعودية ورؤية 2030، وأضف شارة ضبط منهجي (methodBadge) و3 نتائج مرقمة مركزة (keyFindings).
-- الشريحة 4: استخدم القالب المطلوب (${slide4Template}) واملأ جميع الحقول المناسبة له.
-- الشريحة 5: استخدم الرسم البياني المطلوب (${slide5ChartType}) بأرقام منطقية دقيقة بين 10 و 95 مستندة إلى البيانات المقدمة أو الموثوقة فقط.
-- الشريحة 6: أضف شريط الأثر المتوقع للمنظمة (ROI).
-- الشريحة 7: أضف توثيقاً علمياً دقيقاً (referenceText)، وإلا اكتب [يحتاج مصدر].
-- بطاقة واتساب: أضف شريط السياق السعودي والمرجع العلمي.
-- حقيبة النشر: أضف منشور LinkedIn الرسمي، منشور القادة، اسم ملف PDF محسّن لمحركات البحث باللغة الإنجليزية (seoFileName)، وسيناريو عرض المدير مقسّماً إلى 3 أجزاء (opening30s، pilotProposal، kpis).`;
+‎مهمتك: توليد عدد كامل وجاهز للنشر من سلسلة «النقطة العمياء» بصيغة JSON مطابقة تماماً للـ Schema.
+‎قواعد صارمة:
+‎- اللغة: عربية تنفيذية راقية، حادة، واضحة، خالية من الحشو الإنشائي والمبالغات.
+‎- طول النص: حافظ على كل شريحة مركزة (أقل من 45 كلمة للشريحة الواحدة).
+‎- الأمانة العلمية: لا تختلق مراجع علمية أو إحصاءات؛ إن لم تتوفر بيانات موثوقة اكتب [يحتاج مصدر] مكان الرقم أو المرجع.
+‎- المنهجية المختارة (${studyType}): ${methodologyGuidance}
+‎- الشريحة 1: أضف شارة دليل علمي دقيقة ومقارنة سريعة (ما يظهر في تقارير المدير مقابل ما يحدث في النقطة العمياء).
+‎- الشريحة 3: اربطها بواقع بيئة العمل السعودية ورؤية 2030، وأضف شارة ضبط منهجي (methodBadge) و3 نتائج مرقمة مركزة (keyFindings).
+‎- الشريحة 4: استخدم القالب المطلوب (${slide4Template}) واملأ جميع الحقول المناسبة له (4 بطاقات في cards إذا كان qualitative-themes).
+‎- الشريحة 5: استخدم الرسم البياني المطلوب (${slide5ChartType}) بأرقام منطقية دقيقة بين 10 و 95 مستندة إلى البيانات المقدمة أو الموثوقة فقط.
+‎- الشريحة 6: أضف شريط الأثر المتوقع للمنظمة (ROI).
+‎- الشريحة 7: أضف توثيقاً علمياً دقيقاً (referenceText)، وإلا اكتب [يحتاج مصدر].
+‎- بطاقة واتساب: أضف شريط السياق السعودي والمرجع العلمي.
+‎- حقيبة النشر (وفق أفضل ممارسات LinkedIn 2026):
+  1. linkedinOfficial: بين 100 و 180 كلمة، أول 120 حرفاً خطّاف قوي، 2 إلى 3 هاشتاقات فقط (#النقطة_العمياء #مجتمع_SWWC #الرفاه_الوظيفي)، وبدون روابط خارجية في المتن (أشر إلى وجود الرابط في التعليق الأول).
+  2. firstComment: نص قصير للتعليق الأول المثبّت يحتوي المرجع والرابط (أو [أضف رابط الدراسة]).
+  3. leadershipPost: منشور مختصر من منظور قائد تنفيذي للنشر في الساعة الذهبية الأولى.
+  4. seoFileName: اسم ملف PDF بالإنجليزية بين 15 و 85 حرفاً.
+  5. xThread: مصفوفة من 5 تغريدات مرقمة (1/5 إلى 5/5)، كل تغريدة أقل من 260 حرفاً.
+  6. linkedinPoll: سؤال استطلاع بعد 48 ساعة + 4 خيارات بالضبط، كل خيار 30 حرفاً أو أقل.
+  7. managerPitch: مقسّم إلى 3 أجزاء (opening30s، pilotProposal، kpis).`;
 
   const userPrompt = `رقم العدد: ${nextIssueNumber.trim()}
-عنوان أو فكرة العدد: ${topic.trim()}
-ملخص الدراسة أو الأرقام والإحصائيات المقدمة: ${studySummary.trim() || 'لم تُرفق دراسة محددة؛ التزم بعدم اختلاق مراجع أو إحصاءات واكتب [يحتاج مصدر] مكان أي رقم أو مرجع غير موثوق.'}
-قالب الشريحة 4 المطلوب: ${slide4Template}
-قالب الرسم البياني للشريحة 5 المطلوب: ${slide5ChartType}`;
+‎نوع المنهجية العلمية: ${studyType}
+‎عنوان أو فكرة العدد: ${topic.trim()}
+‎ملخص الدراسة أو الأرقام والإحصائيات المقدمة: ${studySummary.trim() || 'لم تُرفق دراسة محددة؛ التزم بعدم اختلاق مراجع أو إحصاءات واكتب [يحتاج مصدر] مكان أي رقم أو مرجع غير موثوق.'}
+‎قالب الشريحة 4 المطلوب: ${slide4Template}
+‎قالب الرسم البياني للشريحة 5 المطلوب: ${slide5ChartType}`;
 
   const payload = {
-    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
     systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
     generationConfig: {
       responseMimeType: 'application/json',
-      responseSchema: RESPONSE_SCHEMA
+      responseSchema: RESPONSE_SCHEMA,
+      temperature: 0.4
     }
   };
 
   try {
-    const geminiUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent';
-    const upstream = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify(payload)
-    });
+    const upstream = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(payload)
+      }
+    );
 
     if (!upstream.ok) {
-      const errorText = await upstream.text().catch(() => '');
-      console.error('[api/generate] Gemini upstream error:', {
+      const errorText = await upstream.text();
+      console.error('[api/generate] Gemini API error:', {
         status: upstream.status,
         body: errorText
       });
       return res.status(502).json({
-        error: 'تعذّر توليد العدد من خدمة الذكاء الاصطناعي حالياً. يرجى المحاولة لاحقاً.'
+        error: 'تعذّر الاتصال بخدمة الذكاء الاصطناعي حالياً. يرجى المحاولة لاحقاً.'
       });
     }
 
     const data = await upstream.json();
     return res.status(200).json(data);
   } catch (err) {
-    console.error('[api/generate] Unexpected server error:', err);
+    console.error('[api/generate] Unexpected error:', err);
     return res.status(502).json({
-      error: 'حدث خطأ أثناء الاتصال بخدمة الذكاء الاصطناعي. يرجى المحاولة لاحقاً.'
+      error: 'حدث خطأ غير متوقع أثناء الاتصال بخدمة الذكاء الاصطناعي. يرجى المحاولة لاحقاً.'
     });
   }
 }
