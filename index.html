@@ -3,15 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>النقطة العمياء | The Blind Spot — مجتمع SWWC</title>
+    <meta name="description" content="«النقطة العمياء» سلسلة تنفيذية نصف شهرية من مجتمع SWWC تكشف ما لا تُظهره لوحات المؤشرات — بدراسات محكّمة وعدسة سعودية. The Blind Spot: a biweekly executive briefing by the SWWC Community." />
+    <meta name="theme-color" content="#070A12" />
+    <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="النقطة العمياء" />
-    <meta name="theme-color" content="#0B132B" />
-    <title>استوديو النقطة العمياء — SWWC</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="النقطة العمياء | The Blind Spot — SWWC" />
+    <meta property="og:description" content="ما لا تُظهره لوحة مؤشراتك… هو ما يكلّفك أكثر. What your dashboard doesn't show is what costs you most." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230A0F1C'/%3E%3Cpath d='M33.39 15.91A14 14 0 1 1 24.09 6.61' fill='none' stroke='%23F3EEE4' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='29.9' cy='10.1' r='3.4' fill='%23FF5E3A'/%3E%3Ccircle cx='20' cy='20' r='4.6' fill='%23F3EEE4'/%3E%3C/svg%3E"
+    />
+    <script>
+      // Apply the saved language before first paint so the page never flashes in the wrong direction.
+      (function () {
+        try {
+          var m = location.hash.match(/[?&]lang=(ar|en)/);
+          var l = m ? m[1] : localStorage.getItem('bs.lang');
+          if (l !== 'en' && l !== 'ar') l = 'ar';
+          document.documentElement.lang = l;
+          document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>هذا التطبيق يتطلب تفعيل JavaScript. · This app requires JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
