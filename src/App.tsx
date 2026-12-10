@@ -2602,8 +2602,8 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B132B]/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/15 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0B132B] text-white">
+      <div className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-[#F8F7F3] border border-[#0F172A]/15 shadow-2xl">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-[#0B132B] text-white">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-[#D97706]" />
             <h2 className="text-lg font-bold">توليد عدد جديد بالذكاء الاصطناعي</h2>
@@ -2621,7 +2621,7 @@ const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleGenerate} className="p-6 flex flex-col gap-5">
+        <form onSubmit={handleGenerate} className="p-4 sm:p-6 flex flex-col gap-5">
           {errorMsg && (
             <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#B91C1C]/30 text-[#B91C1C] text-sm flex items-center gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -2791,6 +2791,62 @@ export default function App() {
         }
         * {
           letter-spacing: 0 !important;
+        }
+        html {
+          -webkit-text-size-adjust: 100%;
+        }
+        body {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+          -webkit-tap-highlight-color: transparent;
+        }
+        /* iPhone: لون شريط الحالة يطابق لون الهوية عند التثبيت كتطبيق */
+        body::before {
+          content: '';
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: env(safe-area-inset-top, 0px);
+          background: #0B132B;
+          z-index: 60;
+          pointer-events: none;
+        }
+        header.sticky {
+          top: env(safe-area-inset-top, 0px);
+        }
+        button, select, summary, [role="button"] {
+          touch-action: manipulation;
+        }
+        button:focus-visible, a:focus-visible, select:focus-visible,
+        input:focus-visible, textarea:focus-visible, summary:focus-visible {
+          outline: 2px solid #D97706;
+          outline-offset: 2px;
+        }
+        input:focus-visible, textarea:focus-visible, select:focus-visible {
+          outline-offset: 0;
+        }
+        * {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+        }
+        *::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+        *::-webkit-scrollbar-thumb {
+          background: rgba(15, 23, 42, 0.22);
+          border-radius: 8px;
+        }
+        *::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+          }
         }
       `;
       document.head.appendChild(style);
@@ -3536,7 +3592,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
   return (
     <div dir="rtl" className="min-h-screen flex flex-col bg-[#ECEBE6] text-[#0F172A] selection:bg-[#D97706]/20">
       {/* ZONE 1: STICKY HEADER (60px) */}
-      <header className="sticky top-0 z-30 h-[60px] bg-[#F8F7F3] border-b border-[#0F172A]/10 px-4 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 h-[60px] bg-[#F8F7F3] border-b border-[#0F172A]/10 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setSidebarOpenMobile(true)}
@@ -3556,7 +3612,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
           </span>
         </div>
 
-        <nav className="flex items-center bg-[#ECEBE6] p-1 rounded-xl">
+        <nav className="fixed bottom-0 inset-x-0 z-30 flex items-stretch gap-1 bg-[#F8F7F3] border-t border-[#0F172A]/10 px-2 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+6px)] md:static md:inset-auto md:z-auto md:items-center md:gap-0 md:bg-[#ECEBE6] md:border-0 md:p-1 md:rounded-xl">
           {[
             { id: 'slides', label: 'الشرائح الـ 7', icon: Layers },
             { id: 'summary', label: 'بطاقة الملخص', icon: Share2 },
@@ -3569,25 +3625,25 @@ ${activeIssue.publishingKit.managerPitch.kpis}
               <button
                 key={tab.id}
                 onClick={() => setViewMode(tab.id as 'slides' | 'summary' | 'kit' | 'impact')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
+                className={`flex-1 md:flex-none flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 px-2 md:px-3 py-1.5 rounded-xl md:rounded-lg text-[11px] md:text-sm font-semibold transition-colors ${
                   active
                     ? 'bg-[#0B132B] text-white shadow-sm'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                <Icon className="w-4 h-4 hidden sm:block" />
+                <Icon className="w-5 h-5 md:w-4 md:h-4" />
                 <span><BidiText text={tab.label} /></span>
               </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <div className="flex items-center bg-white rounded-xl border border-[#0F172A]/15 p-0.5">
             <button
               onClick={handleUndo}
               disabled={isExporting || history.past.length === 0}
-              className="p-1.5 rounded-lg text-[#0F172A] hover:bg-[#ECEBE6] disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+              className="p-2 sm:p-1.5 rounded-lg text-[#0F172A] hover:bg-[#ECEBE6] disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
               title="تراجع (Ctrl/Cmd+Z)"
               aria-label="تراجع"
             >
@@ -3596,7 +3652,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
             <button
               onClick={handleRedo}
               disabled={isExporting || history.future.length === 0}
-              className="p-1.5 rounded-lg text-[#0F172A] hover:bg-[#ECEBE6] disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
+              className="p-2 sm:p-1.5 rounded-lg text-[#0F172A] hover:bg-[#ECEBE6] disabled:opacity-35 disabled:hover:bg-transparent transition-colors"
               title="إعادة (Ctrl/Cmd+Shift+Z)"
               aria-label="إعادة"
             >
@@ -3606,7 +3662,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
 
           <button
             onClick={() => setMobilePreview((p) => !p)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
+            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
               mobilePreview
                 ? 'bg-[#0B132B] text-white border-[#0B132B]'
                 : 'bg-white text-[#0F172A] border-[#0F172A]/15 hover:bg-[#ECEBE6]'
@@ -3619,7 +3675,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
 
           <button
             onClick={() => setEditMode((p) => !p)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ${
               editMode
                 ? 'bg-[#D97706] text-white border-[#D97706]'
                 : 'bg-white text-[#0F172A] border-[#0F172A]/15 hover:bg-[#ECEBE6]'
@@ -3634,7 +3690,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
             <button
               onClick={() => setExportMenuOpen((p) => !p)}
               disabled={isExporting || !activeIssue}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#0B132B] text-white hover:bg-[#131F42] disabled:opacity-60 transition-colors"
+              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#0B132B] text-white hover:bg-[#131F42] disabled:opacity-60 transition-colors"
             >
               <Download className="w-4 h-4 text-[#D97706]" />
               <span>تصدير</span>
@@ -3642,7 +3698,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
             </button>
 
             {exportMenuOpen && (
-              <div className="absolute end-0 mt-2 w-64 rounded-xl bg-white border border-[#0F172A]/15 shadow-xl py-1.5 z-40 text-start">
+              <div className="absolute end-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white border border-[#0F172A]/15 shadow-xl py-1.5 z-40 text-start">
                 <button
                   onClick={() => openExportSelector('pdf')}
                   className="w-full px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#F8F7F3] flex items-center gap-2.5"
@@ -3713,8 +3769,8 @@ ${activeIssue.publishingKit.managerPitch.kpis}
         )}
 
         <aside
-          className={`fixed lg:static inset-y-0 start-0 z-40 w-[300px] shrink-0 bg-[#F8F7F3] border-e border-[#0F172A]/10 flex flex-col transition-transform duration-200 ${
-            sidebarOpenMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
+          className={`fixed lg:static inset-y-0 start-0 z-40 w-[300px] max-w-[85vw] pt-[env(safe-area-inset-top)] lg:pt-0 shrink-0 bg-[#F8F7F3] border-e border-[#0F172A]/10 flex flex-col transition-transform duration-200 ${
+            sidebarOpenMobile ? 'translate-x-0 shadow-2xl' : 'translate-x-full lg:translate-x-0'
           }`}
         >
           <div className="p-4 border-b border-[#0F172A]/10 flex flex-col gap-3">
@@ -3782,7 +3838,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                       <button
                         onClick={(e) => handleDuplicateIssue(issue, e)}
                         disabled={isExporting}
-                        className="p-1 rounded-md hover:bg-[#ECEBE6] disabled:opacity-40 disabled:cursor-not-allowed text-[#475569]"
+                        className="p-1.5 rounded-md hover:bg-[#ECEBE6] disabled:opacity-40 disabled:cursor-not-allowed text-[#475569]"
                         title="تكرار العدد"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -3791,7 +3847,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                         <button
                           onClick={(e) => handleRequestDeleteIssue(issue, e)}
                           disabled={isExporting}
-                          className="p-1 rounded-md hover:bg-[#FEF2F2] disabled:opacity-40 disabled:cursor-not-allowed text-[#B91C1C]"
+                          className="p-1.5 rounded-md hover:bg-[#FEF2F2] disabled:opacity-40 disabled:cursor-not-allowed text-[#B91C1C]"
                           title="حذف العدد"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -3816,7 +3872,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
         </aside>
 
         {/* ZONE 3: MAIN STAGE */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+        <main className="flex-1 overflow-y-auto p-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-6 lg:p-8 flex flex-col items-center">
           {!activeIssue ? (
             <div className="my-auto text-center text-[#475569] text-sm">
               لا يوجد عدد محدد حالياً.
@@ -3988,7 +4044,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                         <button
                           onClick={() => setActiveSlideIdx((p) => Math.max(0, p - 1))}
                           disabled={activeSlideIdx === 0}
-                          className="p-3 rounded-full bg-white border border-[#0F172A]/10 shadow-sm hover:bg-[#F8F7F3] disabled:opacity-35 transition-colors shrink-0"
+                          className="hidden sm:inline-flex p-3 rounded-full bg-white border border-[#0F172A]/10 shadow-sm hover:bg-[#F8F7F3] disabled:opacity-35 transition-colors shrink-0"
                           aria-label="الشريحة السابقة"
                         >
                           <ChevronRight className="w-5 h-5 text-[#0B132B]" />
@@ -4015,7 +4071,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
                         <button
                           onClick={() => setActiveSlideIdx((p) => Math.min(6, p + 1))}
                           disabled={activeSlideIdx === 6}
-                          className="p-3 rounded-full bg-white border border-[#0F172A]/10 shadow-sm hover:bg-[#F8F7F3] disabled:opacity-35 transition-colors shrink-0"
+                          className="hidden sm:inline-flex p-3 rounded-full bg-white border border-[#0F172A]/10 shadow-sm hover:bg-[#F8F7F3] disabled:opacity-35 transition-colors shrink-0"
                           aria-label="الشريحة التالية"
                         >
                           <ChevronLeft className="w-5 h-5 text-[#0B132B]" />
@@ -4824,7 +4880,7 @@ ${activeIssue.publishingKit.managerPitch.kpis}
 
       {/* FLOATING PROGRESS TOAST */}
       {exportProgress && (
-        <div className="fixed bottom-5 start-5 z-50 w-80 rounded-2xl bg-[#0B132B] text-white p-4 shadow-2xl border border-white/15">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5 start-3 end-3 md:end-auto md:start-5 z-50 md:w-80 rounded-2xl bg-[#0B132B] text-white p-4 shadow-2xl border border-white/15">
           <div className="flex items-center justify-between text-xs font-semibold mb-2">
             <span>{exportProgress.label}</span>
             <span className="text-[#D97706]">
