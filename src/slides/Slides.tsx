@@ -25,11 +25,13 @@ interface FrameProps {
   index: number;
   variant: string;
   note?: ReactNode;
+  /** Replaces the issue number in the header (for cards that are not about one issue). */
+  meta?: ReactNode;
   children: ReactNode;
 }
 
 /** The fixed chrome every frame shares: brand, issue number, page count, progress. */
-const Frame = forwardRef<HTMLDivElement, FrameProps>(function Frame({ issue, index, variant, note, children }, ref) {
+export const Frame = forwardRef<HTMLDivElement, FrameProps>(function Frame({ issue, index, variant, note, meta, children }, ref) {
   const { t, lang, dir } = useLang();
   return (
     <div ref={ref} className={`sl sl--${variant}`} dir={dir} lang={lang}>
@@ -43,7 +45,11 @@ const Frame = forwardRef<HTMLDivElement, FrameProps>(function Frame({ issue, ind
         </div>
         <div className="sl__meta">
           <span className="sl__issue">
-            {t(UI.issue)} <span className="num">#{issue.n}</span>
+            {meta ?? (
+              <>
+                {t(UI.issue)} <span className="num">#{issue.n}</span>
+              </>
+            )}
           </span>
           {index >= 0 && (
             <span className="sl__count num">

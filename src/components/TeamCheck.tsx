@@ -1,15 +1,22 @@
-import { useState } from 'react';
-import { Eye, RotateCcw, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Eye, Fingerprint, RotateCcw, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { loadAnswers, saveAnswers, type Answer } from '../lib/checks';
+import { href } from '../lib/router';
 import type { Issue } from '../content/types';
 import { UI } from '../content/ui';
 import { useLang } from '../i18n';
 
-type Answer = 'yes' | 'no' | null;
-
 /** Three yes/no questions → a gentle read-out. A conversation starter, explicitly not an assessment. */
 export function TeamCheck({ issue }: { issue: Issue }) {
   const { t } = useLang();
-  const [ans, setAns] = useState<Answer[]>([null, null, null]);
+  const [ans, setAnsState] = useState<Answer[]>(() => loadAnswers(issue.n));
+  useEffect(() => setAnsState(loadAnswers(issue.n)), [issue.n]);
+  const setAns = (f: (a: Answer[]) => Answer[]) =>
+    setAnsState((a) => {
+      const next = f(a);
+      saveAnswers(issue.n, next);
+      return next;
+    });
   const done = ans.every(Boolean);
   const risky = ans.filter((a, i) => a === issue.check[i].risky).length;
   const level = risky === 0 ? 0 : risky === 1 ? 1 : 2;
@@ -57,6 +64,10 @@ export function TeamCheck({ issue }: { issue: Issue }) {
               </div>
               <h4>{t(result.title)}</h4>
               <p>{t(result.body)}</p>
+              <a className="check__fp" href={href({ name: 'series', section: 'fingerprint' })}>
+                <Fingerprint aria-hidden="true" />
+                {t(UI.fpLink)}
+              </a>
             </div>
           </>
         ) : (
@@ -66,7 +77,7 @@ export function TeamCheck({ issue }: { issue: Issue }) {
       <div className="check__foot">
         <p>{t(UI.checkDisclaimer)}</p>
         {ans.some(Boolean) && (
-          <button type="button" className="btn btn--sm btn--ghost" onClick={() => setAns([null, null, null])}>
+          <button type="button" className="btn btn--sm btn--ghost" onClick={() => setAns(() => [null, null, null])}>
             <RotateCcw /> {t(UI.reset)}
           </button>
         )}

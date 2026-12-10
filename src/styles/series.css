@@ -661,3 +661,193 @@ a.cal__issue:hover {
 #sec-calendar {
   scroll-margin-top: var(--header-h);
 }
+
+/* ── Team fingerprint ──────────────────────────────────────────────── */
+.fp {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.fp__viz {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.fpw {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.fpw__n {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink-3);
+}
+.fpw__big {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  fill: var(--ink);
+}
+.fp__stats {
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.fp__stats b {
+  color: var(--ink);
+  font-size: 18px;
+}
+.fp__side {
+  display: grid;
+  gap: 16px;
+}
+.fp__empty {
+  color: var(--ink-2);
+}
+.fp__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.fp__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.fp__row:hover {
+  border-color: var(--line-3, var(--line));
+  background: rgba(255, 255, 255, 0.04);
+}
+.fp__n {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.fp__t {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.fp__take {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.fp__take svg {
+  width: 14px;
+  height: 14px;
+}
+.fpchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fpchip svg {
+  width: 14px;
+  height: 14px;
+}
+.fpchip .num {
+  opacity: 0.75;
+  font-weight: 500;
+}
+.fpchip__dash {
+  display: none;
+}
+.sl .fpchip__dash {
+  display: inline;
+}
+.fpchip--none {
+  color: var(--ink-3);
+  border: 1px dashed var(--line);
+}
+.fpchip--0 {
+  color: var(--calm-ink);
+  background: var(--calm-wash);
+}
+.fpchip--1 {
+  color: var(--amber);
+  background: var(--amber-wash);
+}
+.fpchip--2 {
+  color: var(--signal-soft);
+  background: var(--signal-wash);
+}
+.fp__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.fp__note {
+  display: flex;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.fp__note svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--calm-ink);
+}
+.fp__offscreen {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: 1080px;
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .fp {
+    grid-template-columns: 1fr;
+  }
+  .fp__row {
+    grid-template-columns: auto 1fr;
+  }
+  .fp__row > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* link from a finished team check */
+.check__fp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--calm-ink);
+}
+.check__fp svg {
+  width: 17px;
+  height: 17px;
+}

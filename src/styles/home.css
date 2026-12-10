@@ -774,3 +774,21 @@ a.icard:hover .icard__go svg {
     font-size: 14px;
   }
 }
+
+/* magazine cover: the key number with its unit chart */
+.icard__herotxt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.icard__hero--viz {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+.icard__g {
+  font-size: 7px;
+}
+.icard__g.sg--ratio {
+  font-size: 6px;
+}

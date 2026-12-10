@@ -5,12 +5,15 @@ import {
   BookOpen,
   CircleCheck,
   CircleHelp,
+  EyeOff,
+  Footprints,
   Landmark,
   LayoutDashboard,
   Presentation,
   ScanEye,
   Share2,
   ShieldCheck,
+  Timer,
   TriangleAlert,
 } from 'lucide-react';
 import { PresentMode } from '../components/PresentMode';
@@ -18,6 +21,7 @@ import { Reveal, StatValue } from '../components/Primitives';
 import { StatGraphic } from '../visuals/StatGraphic';
 import { IssueScene, Spot } from '../visuals/Scenes';
 import { Khatam } from '../components/Khatam';
+import { GuessReveal } from '../components/GuessReveal';
 import { PublishKit } from '../components/PublishKit';
 import { TeamCheck } from '../components/TeamCheck';
 import { ISSUES } from '../content/issues';
@@ -39,6 +43,32 @@ const CHAPTERS = [
   { id: 'ch-check', label: UI.chCheck },
   { id: 'ch-publish', label: UI.chPublish },
 ];
+
+/** A "what the dashboard hides" line that does not give away the key figure before the reader guesses it. */
+function hiddenLine(issue: Issue) {
+  const v = typeof issue.hero.value === 'string' ? issue.hero.value.replace('−', '').replace(/[%×]/g, '') : '';
+  const free = (r: Issue['reality'][number]) => !v || (!r.en.includes(v) && !r.ar.includes(v));
+  // Prefer a line that stands on its own (not a continuation like "It also…").
+  return issue.reality.find((r) => free(r) && !/^It\b/.test(r.en)) ?? issue.reality.find(free) ?? issue.reality[0];
+}
+
+/** Reading time for the whole report in the current language (≈200 wpm English, ≈160 wpm Arabic). */
+function readMinutes(issue: Issue, t: (x: { ar: string; en: string }) => string) {
+  const parts = [
+    issue.paradox,
+    issue.question,
+    ...issue.dashboard,
+    ...issue.reality,
+    issue.visualCaption,
+    issue.evidence.summary,
+    ...issue.evidence.support,
+    issue.saudi.text,
+    ...issue.decisions.flatMap((d) => [d.title, d.body]),
+  ];
+  const words = parts.map((p) => t(p)).join(' ').split(/\s+/).length;
+  const wpm = t({ ar: 'ar', en: 'en' }) === 'ar' ? 160 : 200;
+  return Math.max(1, Math.round(words / wpm) + 1);
+}
 
 /** An eight-point star — a quiet nod to Saudi geometric ornament for the Saudi-lens panel. */
 export function IssuePage({ issue }: { issue: Issue }) {
@@ -108,19 +138,55 @@ export function IssuePage({ issue }: { issue: Issue }) {
             </div>
             <div className="ish__hero">
               <IssueScene kind={issue.visual} className="ish__scene" />
-              <span className="ish__label">{t(UI.keyFinding)}</span>
-              <StatValue stat={issue.hero} className="ish__num" />
-              <p className="ish__herolbl">{t(issue.hero.label)}</p>
-              <StatGraphic stat={issue.hero} className="ish__g sg--anim" legend />
+              <GuessReveal issueN={issue.n} stat={issue.hero}>
+                <span className="ish__label">{t(UI.keyFinding)}</span>
+                <StatValue stat={issue.hero} className="ish__num" />
+                <p className="ish__herolbl">{t(issue.hero.label)}</p>
+                <StatGraphic stat={issue.hero} className="ish__g sg--anim" legend />
+              </GuessReveal>
               <p className="ish__src">
                 {t(UI.source)}: {issue.evidence.source}
               </p>
             </div>
           </div>
-          <div className="ish__question">
-            <CircleHelp aria-hidden="true" />
-            <p>{t(issue.question)}</p>
-          </div>
+          <section className="brief" aria-labelledby="brief-t">
+            <header className="brief__hd">
+              <h2 id="brief-t">
+                <Timer aria-hidden="true" />
+                {t(UI.briefTitle)}
+              </h2>
+              <span className="brief__time">
+                <span className="num">{readMinutes(issue, t)}</span> {t(UI.briefRead)}
+              </span>
+            </header>
+            <ol className="brief__rows">
+              <li className="brief__row brief__row--why">
+                <CircleHelp aria-hidden="true" />
+                <div>
+                  <b>{t(UI.briefWhy)}</b>
+                  <p className="brief__q">{t(issue.question)}</p>
+                </div>
+              </li>
+              <li className="brief__row brief__row--hidden">
+                <EyeOff aria-hidden="true" />
+                <div>
+                  <b>{t(UI.briefHidden)}</b>
+                  <p>{t(hiddenLine(issue))}</p>
+                </div>
+              </li>
+              <li className="brief__row brief__row--first">
+                <Footprints aria-hidden="true" />
+                <div>
+                  <b>{t(UI.briefFirst)}</b>
+                  <p>
+                    <button type="button" className="brief__link" onClick={() => jump('ch-decisions')}>
+                      {t(issue.decisions[0].title)}
+                    </button>
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </section>
         </div>
       </header>
 

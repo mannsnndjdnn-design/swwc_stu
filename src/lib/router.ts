@@ -13,7 +13,7 @@ export type Route =
   | { name: 'home' }
   | { name: 'library'; concern?: Concern }
   | { name: 'issue'; n: string }
-  | { name: 'series'; section?: 'calendar' };
+  | { name: 'series'; section?: 'calendar' | 'fingerprint' };
 
 const CONCERNS: Concern[] = ['budget', 'productivity', 'talent', 'backfire'];
 
@@ -25,7 +25,7 @@ export function parseHash(hash: string): Route {
     const c = segs[1] as Concern | undefined;
     return { name: 'library', concern: c && CONCERNS.includes(c) ? c : undefined };
   }
-  if (segs[0] === 'series') return segs[1] === 'calendar' ? { name: 'series', section: 'calendar' } : { name: 'series' };
+  if (segs[0] === 'series') return segs[1] === 'calendar' || segs[1] === 'fingerprint' ? { name: 'series', section: segs[1] } : { name: 'series' };
   return { name: 'home' };
 }
 

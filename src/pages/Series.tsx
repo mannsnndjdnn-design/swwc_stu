@@ -11,6 +11,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { Reveal } from '../components/Primitives';
+import { FingerprintPanel } from '../components/Fingerprint';
 import { SwwcLogo } from '../components/SwwcLogo';
 import { CONFIG } from '../config';
 import { getIssue, ISSUES } from '../content/issues';
@@ -229,6 +230,17 @@ export function Series() {
               </Reveal>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ── Team fingerprint ─────────────────────────────────────────── */}
+      <section className="section section--tight" id="sec-fingerprint">
+        <div className="container">
+          <Reveal className="section-head">
+            <span className="eyebrow">{t(UI.fpEyebrow)}</span>
+            <h2>{t(UI.fpTitle)}</h2>
+          </Reveal>
+          <FingerprintPanel />
         </div>
       </section>
 
