@@ -472,11 +472,18 @@ bdi {
   gap: 12px;
   min-width: 0;
 }
-.brand__mark {
-  width: 34px;
-  height: 34px;
-  color: var(--ink);
+/* SWWC's official logo: the tiles keep their colours, the wordmark takes `color` (reversed to white here). */
+.brand__swwc {
+  height: 30px;
+  width: auto;
   flex: none;
+  color: #fff;
+}
+.brand__sep {
+  width: 1px;
+  height: 26px;
+  flex: none;
+  background: rgba(148, 170, 214, 0.32);
 }
 .brand__text {
   display: grid;
@@ -579,6 +586,12 @@ bdi {
   }
   .brand {
     margin-inline-end: auto;
+  }
+  .brand {
+    gap: 10px;
+  }
+  .brand__swwc {
+    height: 26px;
   }
   .brand__name {
     font-size: 16px;

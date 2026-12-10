@@ -11,6 +11,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { Reveal } from '../components/Primitives';
+import { SwwcLogo } from '../components/SwwcLogo';
 import { CONFIG } from '../config';
 import { getIssue, ISSUES } from '../content/issues';
 import { ANATOMY, CHARTER, CONCERN_ORDER, CONCERNS, ENGINES, STAGES } from '../content/series';
@@ -258,7 +259,7 @@ export function Series() {
                 </div>
               </div>
               <p className="cal__conf">
-                <Flag aria-hidden="true" />
+                <SwwcLogo variant="mark" className="cal__swwc" label={null} />
                 <span>
                   <b>SWWC 2027</b> · {t(UI.confDate)}
                 </span>

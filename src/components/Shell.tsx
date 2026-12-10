@@ -3,7 +3,7 @@ import { CONFIG } from '../config';
 import { UI } from '../content/ui';
 import { useLang } from '../i18n';
 import { href, type Route } from '../lib/router';
-import { LogoMark } from './Brand';
+import { SwwcLogo } from './SwwcLogo';
 
 export function LangToggle({ compact = false }: { compact?: boolean }) {
   const { lang, setLang, t } = useLang();
@@ -22,18 +22,27 @@ export function LangToggle({ compact = false }: { compact?: boolean }) {
 const isCurrent = (route: Route, name: Route['name']) =>
   route.name === name || (name === 'library' && route.name === 'issue') ? 'page' : undefined;
 
+/** The series lockup: SWWC's official logo, a hairline, then the series name. */
+function Lockup({ withBy = false }: { withBy?: boolean }) {
+  const { t } = useLang();
+  return (
+    <a href={href({ name: 'home' })} className="brand" aria-label={`${t(UI.brandName)} — ${t(UI.brandBy)}`}>
+      <SwwcLogo className="brand__swwc" label={null} />
+      <span className="brand__sep" aria-hidden="true" />
+      <span className="brand__text">
+        <span className="brand__name">{t(UI.brandName)}</span>
+        {withBy && <span className="brand__by">{t(UI.brandBy)}</span>}
+      </span>
+    </a>
+  );
+}
+
 export function Header({ route }: { route: Route }) {
   const { t } = useLang();
   return (
     <header className="hdr">
       <div className="hdr__inner container">
-        <a href={href({ name: 'home' })} className="brand" aria-label={`${t(UI.brandName)} — ${t(UI.brandBy)}`}>
-          <LogoMark className="brand__mark" />
-          <span className="brand__text">
-            <span className="brand__name">{t(UI.brandName)}</span>
-            <span className="brand__by">{t(UI.brandBy)}</span>
-          </span>
-        </a>
+        <Lockup />
         <nav className="hdr__nav" aria-label={t(UI.menu)}>
           <a className="hdr__link" href={href({ name: 'home' })} aria-current={isCurrent(route, 'home')}>
             {t(UI.navHome)}
@@ -78,13 +87,7 @@ export function Footer() {
       <div className="container">
         <div className="ftr__grid">
           <div className="ftr__brand">
-            <a href={href({ name: 'home' })} className="brand">
-              <LogoMark className="brand__mark" />
-              <span className="brand__text">
-                <span className="brand__name">{t(UI.brandName)}</span>
-                <span className="brand__by">{t(UI.brandBy)}</span>
-              </span>
-            </a>
+            <Lockup withBy />
             <p>{t(UI.footerAbout)}</p>
           </div>
           <div className="ftr__col">

@@ -1,8 +1,8 @@
 import { forwardRef, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CircleCheck, TriangleAlert } from 'lucide-react';
-import { LogoMark } from '../components/Brand';
 import { Khatam } from '../components/Khatam';
 import { StatValue } from '../components/Primitives';
+import { SwwcLogo } from '../components/SwwcLogo';
 import { CONFIG } from '../config';
 import type { Issue } from '../content/types';
 import { UI } from '../content/ui';
@@ -34,11 +34,9 @@ const Frame = forwardRef<HTMLDivElement, FrameProps>(function Frame({ issue, ind
       <div className="sl__glow" aria-hidden="true" />
       <header className="sl__hdr">
         <div className="sl__brand">
-          <LogoMark className="sl__mark" />
-          <span>
-            <b>{t(UI.brandName)}</b>
-            <small>{t(UI.brandBy)}</small>
-          </span>
+          <SwwcLogo className="sl__swwc" />
+          <span className="sl__sep" aria-hidden="true" />
+          <b>{t(UI.brandName)}</b>
         </div>
         <div className="sl__meta">
           <span className="sl__issue">

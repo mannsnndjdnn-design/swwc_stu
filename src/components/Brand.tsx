@@ -1,19 +1,4 @@
-/** Brand marks and the two brand glyphs we need for sharing. Colors are literal so exports render identically. */
-
-export const SIGNAL = '#FF5E3A';
-export const CALM = '#1FAE8C';
-export const INK = '#F3EEE4';
-
-/** A lens with a missing segment — and something in it. */
-export function LogoMark({ className, size }: { className?: string; size?: number }) {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <path d="M33.39 15.91A14 14 0 1 1 24.09 6.61" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />
-      <circle cx="29.9" cy="10.1" r="3.4" fill={SIGNAL} />
-      <circle cx="20" cy="20" r="4.6" fill="currentColor" />
-    </svg>
-  );
-}
+/** The two share-target glyphs (WhatsApp, LinkedIn). The SWWC logo lives in SwwcLogo.tsx. */
 
 export function WhatsAppIcon({ className }: { className?: string }) {
   return (

@@ -407,6 +407,11 @@ a.map__row:hover {
   margin-top: 3px;
   color: var(--gold);
 }
+.cal__conf .cal__swwc {
+  width: 25px;
+  height: 17px;
+  margin-top: 3px;
+}
 .cal__list {
   list-style: none;
   margin: 0;
