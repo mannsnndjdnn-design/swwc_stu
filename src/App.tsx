@@ -31,7 +31,9 @@ import {
   MessageSquare,
   Moon,
   Sun,
-  Users
+  Users,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 // ============================================================================
@@ -1271,6 +1273,74 @@ const ScaledCanvas: React.FC<ScaledCanvasProps> = ({ children, className = '' })
 // 7. SLIDE RENDERER (1080 x 1350 EXECUTIVE CONSULTING CANVAS)
 // ============================================================================
 
+interface SlideDecorProps {
+  index: number;
+  dark?: boolean;
+  variant?: 'slide' | 'card';
+}
+
+/**
+ * Decorative visual layer only (no text, no data). It is absolutely positioned, clipped and placed
+ * behind the slide content (z-index -1), so it never changes layout or the overflow measurement.
+ * Motif: concentric "visual field" rings + one amber dot = the blind spot. The dot moves down the
+ * side margin as the series progresses (slide 1 -> 7).
+ */
+const SlideDecor: React.FC<SlideDecorProps> = ({ index, dark = false, variant = 'slide' }) => {
+  const ink = dark ? '#FFFFFF' : '#0B132B';
+  const strong = variant === 'slide' && (index === 0 || index === 6);
+  const ringOpacity = dark ? 0.08 : 0.06;
+  const fromTop = variant === 'slide' && index % 2 === 1 && !dark;
+  const cx = 70;
+  const cy = fromTop ? 40 : 1310;
+  const radii = strong ? [170, 290, 410, 530, 650, 770] : [150, 250, 350, 450, 550];
+  const dotY = variant === 'card' ? 1010 : 230 + index * 140;
+  const dotX = 34;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 overflow-hidden pointer-events-none"
+      style={{ zIndex: -1 }}
+    >
+      <svg width="1080" height="1350" viewBox="0 0 1080 1350" style={{ display: 'block' }}>
+        <g fill="none" stroke={ink} strokeOpacity={ringOpacity} strokeWidth="2">
+          {radii.map((r) => (
+            <circle key={r} cx={cx} cy={cy} r={r} />
+          ))}
+        </g>
+        <circle
+          cx={cx}
+          cy={cy}
+          r={radii[1] + 50}
+          fill="none"
+          stroke={ink}
+          strokeOpacity={dark ? 0.2 : 0.16}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray="2 18"
+        />
+        {strong && (
+          <circle
+            cx={cx}
+            cy={cy}
+            r={radii[3] + 50}
+            fill="none"
+            stroke="#D97706"
+            strokeOpacity="0.26"
+            strokeWidth="3"
+          />
+        )}
+        <g fill="none" stroke="#D97706">
+          <circle cx={dotX} cy={dotY} r="30" strokeOpacity="0.5" strokeWidth="3" />
+          <circle cx={dotX} cy={dotY} r="54" strokeOpacity="0.26" strokeWidth="2.5" />
+          <circle cx={dotX} cy={dotY} r="80" strokeOpacity="0.12" strokeWidth="2" />
+        </g>
+        <circle cx={dotX} cy={dotY} r="11" fill="#D97706" />
+      </svg>
+    </div>
+  );
+};
+
 interface SlideCanvasProps {
   issue: IssueData;
   slideIndex: number; // 0 to 6
@@ -1404,9 +1474,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start relative overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#0B132B', color: '#F8F7F3' }}
       >
+        <SlideDecor index={0} dark />
         <div
           className="absolute -bottom-40 -end-40 w-[620px] h-[620px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(217,119,6,0.16) 0%, rgba(11,19,43,0) 70%)' }}
@@ -1495,9 +1566,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
       >
+        <SlideDecor index={1} />
         {renderSlideHeader()}
 
         <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-8" style={scaleStyle}>
@@ -1522,7 +1594,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           <div className="flex flex-col gap-6 mt-1">
             <div className="p-8 rounded-2xl bg-white border border-[#0F172A]/12 border-s-8 border-s-[#64748B] shadow-sm">
               <div className="flex items-center gap-3 mb-3">
-                <span className="w-3.5 h-3.5 rounded-full bg-[#64748B] shrink-0" />
+                <Eye className="w-8 h-8 text-[#64748B] shrink-0" strokeWidth={2.2} />
                 <EditableText
                   value={issue.slide2.commonAssumptionLabel}
                   onChange={(v) => setField('slide2.commonAssumptionLabel', v)}
@@ -1546,7 +1618,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
               style={{ backgroundColor: '#FEF2F2' }}
             >
               <div className="flex items-center gap-3 mb-3">
-                <span className="w-3.5 h-3.5 rounded-full bg-[#B91C1C] shrink-0" />
+                <EyeOff className="w-8 h-8 text-[#B91C1C] shrink-0" strokeWidth={2.2} />
                 <EditableText
                   value={issue.slide2.blindSpotLabel}
                   onChange={(v) => setField('slide2.blindSpotLabel', v)}
@@ -1589,9 +1661,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
       >
+        <SlideDecor index={2} />
         {renderSlideHeader()}
 
         <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-6" style={scaleStyle}>
@@ -1696,9 +1769,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
       >
+        <SlideDecor index={3} />
         {renderSlideHeader()}
 
         <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-8 py-6" style={scaleStyle}>
@@ -1945,9 +2019,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[76px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
       >
+        <SlideDecor index={4} />
         {renderSlideHeader()}
 
         <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-7 py-6" style={scaleStyle}>
@@ -2097,9 +2172,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={slideRootRef}
         dir="rtl"
-        className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start overflow-hidden"
+        className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start relative isolate overflow-hidden"
         style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
       >
+        <SlideDecor index={5} />
         {renderSlideHeader()}
 
         <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-5" style={scaleStyle}>
@@ -2181,9 +2257,10 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     <div
       ref={slideRootRef}
       dir="rtl"
-      className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start relative overflow-hidden"
+      className="w-[1080px] h-[1350px] flex flex-col p-[72px] text-start relative isolate overflow-hidden"
       style={{ backgroundColor: '#0B132B', color: '#F8F7F3' }}
     >
+      <SlideDecor index={6} dark />
       {renderSlideHeader()}
 
       <div ref={slideBodyRef} className="flex-1 flex flex-col justify-center gap-6 py-5" style={scaleStyle}>
@@ -2322,9 +2399,10 @@ const WhatsAppCardCanvas: React.FC<WhatsAppCardCanvasProps> = ({ issue, editable
   return (
     <div
       dir="rtl"
-      className="w-[1080px] h-[1350px] flex flex-col p-[68px] text-start"
+      className="w-[1080px] h-[1350px] flex flex-col p-[68px] text-start relative isolate overflow-hidden"
       style={{ backgroundColor: '#F8F7F3', color: '#0F172A' }}
     >
+      <SlideDecor index={1} variant="card" />
       <div className="flex items-center justify-between pb-5 border-b-2 border-[#0B132B]">
         <div className="flex items-center gap-4">
           <span className="px-5 py-2 rounded-xl bg-[#0B132B] text-white text-2xl font-bold">
