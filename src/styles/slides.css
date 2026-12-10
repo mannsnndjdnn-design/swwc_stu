@@ -1254,3 +1254,19 @@
 .sl__statg.sg--few {
   font-size: 30px;
 }
+
+/* Editorial scene behind the cover and WhatsApp card: art in the corner, faded into the page. */
+.sl__scene {
+  position: absolute;
+  top: 96px;
+  inset-inline-end: 0;
+  width: 760px;
+  aspect-ratio: 3 / 2;
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(closest-side at 55% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 55% 50%, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+.sl__scene > rect:first-of-type {
+  fill: transparent;
+}

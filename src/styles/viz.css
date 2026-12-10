@@ -1991,3 +1991,89 @@ button.spec__stop:hover .spec__name {
 .ish__g.sg--few {
   font-size: 20px;
 }
+
+/* ── Editorial scenes & chapter spots ─────────────────────────────── */
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.spot {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+.spot--head {
+  width: clamp(56px, 6vw, 76px);
+  height: clamp(56px, 6vw, 76px);
+  margin-bottom: 2px;
+}
+.ish__scene {
+  margin: calc(-1 * clamp(24px, 3vw, 36px)) calc(-1 * clamp(24px, 3vw, 36px)) 8px;
+  width: calc(100% + 2 * clamp(24px, 3vw, 36px));
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--signal-line);
+}
+.icard__scene {
+  margin: -24px -24px 4px;
+  width: calc(100% + 48px);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.5s var(--ease);
+}
+a.icard:hover .icard__scene {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene__float {
+    animation: sc-float 6s ease-in-out infinite;
+  }
+  .scene__sway {
+    transform-origin: 240px 150px;
+    animation: sc-sway 4s ease-in-out infinite;
+  }
+  .scene__drift {
+    animation: sc-drift 12s ease-in-out infinite alternate;
+  }
+  .scene__blink {
+    animation: sc-blink 2.4s steps(2, end) infinite;
+  }
+  .scene__wave {
+    transform-origin: 240px 118px;
+    transform-box: view-box;
+    animation: sc-wave 3.2s ease-out infinite;
+  }
+  .scene__wave--1 { animation-delay: 0.4s; }
+  .scene__wave--2 { animation-delay: 0.8s; }
+  .scene__wave--3 { animation-delay: 1.2s; }
+  .scene__pop {
+    animation: sc-pop 3s ease-in-out infinite;
+  }
+  .scene__pop--1 { animation-delay: 0.5s; }
+  .scene__pop--2 { animation-delay: 1s; }
+  .scene__pop--3 { animation-delay: 1.5s; }
+  .scene__pop--4 { animation-delay: 2s; }
+}
+@keyframes sc-float { 50% { transform: translateY(-6px); } }
+@keyframes sc-sway { 25% { transform: rotate(-1.6deg); } 75% { transform: rotate(1.6deg); } }
+@keyframes sc-drift { to { transform: translateX(-30px); } }
+@keyframes sc-blink { 50% { opacity: 0.35; } }
+@keyframes sc-wave { 0% { opacity: 0; transform: scale(0.9); } 30% { opacity: 1; } 100% { opacity: 0.2; transform: scale(1.06); } }
+@keyframes sc-pop { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.ish__scene-m {
+  display: none;
+}
+@media (max-width: 980px) {
+  .ish__scene-m {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+  }
+  .ish__hero .ish__scene {
+    display: none;
+  }
+}

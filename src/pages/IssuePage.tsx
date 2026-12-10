@@ -16,6 +16,7 @@ import {
 import { PresentMode } from '../components/PresentMode';
 import { Reveal, StatValue } from '../components/Primitives';
 import { StatGraphic } from '../visuals/StatGraphic';
+import { IssueScene, Spot } from '../visuals/Scenes';
 import { Khatam } from '../components/Khatam';
 import { PublishKit } from '../components/PublishKit';
 import { TeamCheck } from '../components/TeamCheck';
@@ -79,6 +80,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
           </nav>
           <div className="ish__grid">
             <div className="ish__copy">
+              <IssueScene kind={issue.visual} className="ish__scene-m" />
               <p className="ish__title">
                 <span className="num">#{issue.n}</span> {t(issue.title)}
               </p>
@@ -105,6 +107,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
               </div>
             </div>
             <div className="ish__hero">
+              <IssueScene kind={issue.visual} className="ish__scene" />
               <span className="ish__label">{t(UI.keyFinding)}</span>
               <StatValue stat={issue.hero} className="ish__num" />
               <p className="ish__herolbl">{t(issue.hero.label)}</p>
@@ -138,6 +141,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
       <section id="ch-blind" className="section isec">
         <div className="container">
           <Reveal className="section-head">
+            <Spot kind="blind" className="spot--head" />
             <span className="eyebrow">{t(UI.blindEyebrow)}</span>
             <h2>{t(UI.blindTitle)}</h2>
           </Reveal>
@@ -183,6 +187,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
       <section id="ch-visual" className="section isec isec--alt">
         <div className="container">
           <Reveal className="section-head">
+            <Spot kind="visual" className="spot--head" />
             <span className="eyebrow">{t(UI.visualEyebrow)}</span>
             <h2>{t(issue.visualTitle)}</h2>
           </Reveal>
@@ -198,6 +203,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
         <div className="container">
           <div className="ev">
             <Reveal className="ev__head">
+            <Spot kind="evidence" className="spot--head" />
               <span className="eyebrow">{t(UI.evidenceEyebrow)}</span>
               <h2>{t(UI.evidenceTitle)}</h2>
               <div className="ev__source">
@@ -238,6 +244,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
         <div className="container">
           <Reveal className="saudi">
             <div className="saudi__copy">
+            <Spot kind="saudi" className="spot--head" />
               <span className="eyebrow eyebrow--gold">{t(UI.saudiEyebrow)}</span>
               <h2>{t(issue.saudi.headline)}</h2>
               <p className="saudi__text">{t(issue.saudi.text)}</p>
@@ -270,6 +277,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
       <section id="ch-decisions" className="section isec">
         <div className="container">
           <Reveal className="section-head">
+            <Spot kind="decisions" className="spot--head" />
             <span className="eyebrow eyebrow--calm">{t(UI.decisionsEyebrow)}</span>
             <h2>{t(UI.decisionsTitle)}</h2>
           </Reveal>
@@ -289,6 +297,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
       <section id="ch-check" className="section isec isec--alt">
         <div className="container check-wrap">
           <div className="section-head">
+            <Spot kind="check" className="spot--head" />
             <span className="eyebrow">{t(UI.checkEyebrow)}</span>
             <h2>{t(UI.checkTitle)}</h2>
             <p>{t(issue.question)}</p>

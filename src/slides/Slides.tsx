@@ -9,6 +9,7 @@ import { UI } from '../content/ui';
 import { useLang } from '../i18n';
 import { IssueVisual, SaudiFigure } from '../visuals';
 import { StatGraphic, graphicFor } from '../visuals/StatGraphic';
+import { IssueScene } from '../visuals/Scenes';
 
 /** Seven slides per issue — the same anatomy every time (see ANATOMY in content/series.ts). */
 export const SLIDE_COUNT = 7;
@@ -33,6 +34,7 @@ const Frame = forwardRef<HTMLDivElement, FrameProps>(function Frame({ issue, ind
   return (
     <div ref={ref} className={`sl sl--${variant}`} dir={dir} lang={lang}>
       <div className="sl__glow" aria-hidden="true" />
+      {(variant === 'cover' || variant === 'wa') && <IssueScene kind={issue.visual} className="sl__scene" />}
       <header className="sl__hdr">
         <div className="sl__brand">
           <SwwcLogo className="sl__swwc" />

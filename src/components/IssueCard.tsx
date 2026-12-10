@@ -6,12 +6,14 @@ import { useLang } from '../i18n';
 import { href } from '../lib/router';
 import { CardGlyph } from '../visuals';
 import { StatValue } from './Primitives';
+import { IssueScene } from '../visuals/Scenes';
 
 export function IssueCard({ issue }: { issue: Issue }) {
   const { t, dir } = useLang();
   const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight;
   return (
     <a className="icard" href={href({ name: 'issue', n: issue.n })}>
+      <IssueScene kind={issue.visual} className="icard__scene" />
       <div className="icard__top">
         <span className="icard__n">
           {t(UI.issue)} <span className="num">#{issue.n}</span>
