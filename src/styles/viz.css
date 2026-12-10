@@ -1820,3 +1820,174 @@ button.spec__stop:hover .spec__name {
 .glyph .glyph__hot-fill {
   fill: var(--signal);
 }
+
+/* ── Smart unit charts (StatGraphic) ─────────────────────────────────────── */
+.sg {
+  --sg-on: var(--signal);
+  --sg-off: rgba(148, 170, 214, 0.16);
+  display: grid;
+  gap: 0.8em;
+  justify-items: start;
+  align-content: start;
+}
+.sg--calm {
+  --sg-on: var(--calm);
+}
+.sg--gold {
+  --sg-on: var(--gold);
+}
+.sg__waffle,
+.sg__units {
+  display: grid;
+  grid-template-columns: repeat(10, 1em);
+  gap: 0.22em;
+}
+.sg__units--one {
+  grid-template-columns: 1em;
+}
+.sg__c {
+  position: relative;
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  border-radius: 0.24em;
+  background: var(--sg-off);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.sg__c--on {
+  background: var(--sg-on);
+}
+.sg__c--base {
+  background: rgba(148, 170, 214, 0.6);
+}
+.sg__c--more {
+  background: none;
+  border: 0.1em dashed var(--sg-on);
+}
+.sg__part {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--sg-on);
+}
+.sg__key,
+.sg__lbl,
+.sg__blbl {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.sg__lbl {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.sg__ratio {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.4em;
+}
+.sg__grp {
+  display: grid;
+  gap: 0.6em;
+  justify-items: start;
+}
+.sg__bars {
+  display: grid;
+  grid-template-columns: auto minmax(8em, 1fr);
+  align-items: center;
+  gap: 0.6em 0.9em;
+  inline-size: 100%;
+  min-inline-size: 15em;
+}
+.sg--change {
+  justify-items: stretch;
+}
+.sg__track {
+  display: flex;
+  block-size: 1.3em;
+}
+.sg__bar {
+  display: block;
+  block-size: 100%;
+  border-radius: 0.3em;
+}
+.sg__bar--base {
+  background: rgba(148, 170, 214, 0.45);
+}
+.sg__bar--on {
+  background: var(--sg-on);
+}
+.sg__gap {
+  display: block;
+  block-size: 100%;
+  box-sizing: border-box;
+  border: 0.1em dashed var(--sg-on);
+  border-inline-start: none;
+  border-start-end-radius: 0.3em;
+  border-end-end-radius: 0.3em;
+  opacity: 0.75;
+}
+/* web only: squares pop in, bars wipe in — once the block is revealed */
+.sg--anim .sg__c--on,
+.sg--anim .sg__part {
+  animation: sg-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 9ms);
+}
+.sg--anim .sg__part {
+  animation-delay: 0.95s;
+}
+.sg--anim .sg__bar--on {
+  animation: sg-wipe 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+[dir='rtl'] .sg--anim .sg__bar--on {
+  animation-name: sg-wipe-rtl;
+}
+.reveal:not(.is-in) .sg--anim .sg__c--on,
+.reveal:not(.is-in) .sg--anim .sg__part,
+.reveal:not(.is-in) .sg--anim .sg__bar--on {
+  animation: none;
+  opacity: 0;
+}
+@keyframes sg-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes sg-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes sg-wipe-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg--anim .sg__c--on,
+  .sg--anim .sg__part,
+  .sg--anim .sg__bar--on {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+/* sizes on the report page */
+.ish__g {
+  font-size: 13px;
+  margin-top: 10px;
+}
+.evstat__g {
+  font-size: 8px;
+  margin-top: 10px;
+}
+.saudi__g {
+  font-size: 12px;
+  margin-top: 16px;
+}
+.evstat__g.sg--few,
+.ish__g.sg--few {
+  font-size: 20px;
+}

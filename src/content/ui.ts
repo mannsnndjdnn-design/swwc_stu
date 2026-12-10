@@ -204,6 +204,11 @@ export const UI = {
   slideCloseCta: { ar: 'أرسلها لقائدٍ يحتاجها.', en: 'Send it to a leader who needs it.' },
   slideFollow: { ar: 'عدد جديد كل أسبوعين', en: 'A new issue every two weeks' },
   sources: { ar: 'المصادر', en: 'Sources' },
+  sgSquare: { ar: 'كل مربع = 1%', en: 'Each square = 1%' },
+  sgRatio: { ar: 'كل مربع = مثلٌ واحد', en: 'Each square = 1×' },
+  sgBaseline: { ar: 'المرجع', en: 'Baseline' },
+  waterline: { ar: 'سطح لوحة المؤشرات', en: 'The dashboard surface' },
+  belowLine: { ar: 'ما تحت السطح', en: 'Below the surface' },
   keyFinding: { ar: 'النتيجة الأبرز', en: 'Key finding' },
 
   // Toasts

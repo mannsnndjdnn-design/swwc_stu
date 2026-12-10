@@ -8,6 +8,7 @@ import type { Issue } from '../content/types';
 import { UI } from '../content/ui';
 import { useLang } from '../i18n';
 import { IssueVisual, SaudiFigure } from '../visuals';
+import { StatGraphic, graphicFor } from '../visuals/StatGraphic';
 
 /** Seven slides per issue — the same anatomy every time (see ANATOMY in content/series.ts). */
 export const SLIDE_COUNT = 7;
@@ -96,8 +97,9 @@ export const IssueSlide = forwardRef<HTMLDivElement, { issue: Issue; index: numb
           <h1 className="sl__hook" style={{ fontSize: size }}>
             {hook}
           </h1>
-          <div className="sl__hero">
+          <div className={graphicFor(issue.hero) ? 'sl__hero sl__hero--viz' : 'sl__hero'}>
             <StatValue stat={issue.hero} animate={false} className="sl__heronum" />
+            <StatGraphic stat={issue.hero} className="sl__herog" legend />
             <span className="sl__herolbl">{t(issue.hero.label)}</span>
           </div>
         </Frame>
@@ -122,6 +124,9 @@ export const IssueSlide = forwardRef<HTMLDivElement, { issue: Issue; index: numb
                 ))}
               </ul>
             </section>
+            <div className="sl__waterline" aria-hidden="true">
+              <span>{t(UI.waterline)}</span>
+            </div>
             <section className="sl__panel sl__panel--signal">
               <h3>{t(UI.realitySays)}</h3>
               <ul>
@@ -147,9 +152,10 @@ export const IssueSlide = forwardRef<HTMLDivElement, { issue: Issue; index: numb
           <p className="sl__srcdetail">{t(issue.evidence.sourceDetail)}</p>
           <div className={`sl__stats sl__stats--${stats.length}`}>
             {stats.map((s, i) => (
-              <div key={i} className="sl__stat">
+              <div key={i} className={graphicFor(s) ? 'sl__stat sl__stat--viz' : 'sl__stat'}>
                 <StatValue stat={s} animate={false} className="sl__statnum" />
                 <span className="sl__statlbl">{t(s.label)}</span>
+                <StatGraphic stat={s} className="sl__statg" tone={i % 2 ? 'gold' : 'signal'} />
               </div>
             ))}
           </div>
@@ -186,9 +192,10 @@ export const IssueSlide = forwardRef<HTMLDivElement, { issue: Issue; index: numb
             </div>
           ) : (
             stat && (
-              <div className="sl__bigstat">
+              <div className={graphicFor(stat) ? 'sl__bigstat sl__bigstat--viz' : 'sl__bigstat'}>
                 <StatValue stat={stat} animate={false} className="sl__bigval" />
                 <span>{t(stat.label)}</span>
+                <StatGraphic stat={stat} className="sl__bigg" tone="gold" legend />
               </div>
             )
           )}

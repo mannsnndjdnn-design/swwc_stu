@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PresentMode } from '../components/PresentMode';
 import { Reveal, StatValue } from '../components/Primitives';
+import { StatGraphic } from '../visuals/StatGraphic';
 import { Khatam } from '../components/Khatam';
 import { PublishKit } from '../components/PublishKit';
 import { TeamCheck } from '../components/TeamCheck';
@@ -107,6 +108,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
               <span className="ish__label">{t(UI.keyFinding)}</span>
               <StatValue stat={issue.hero} className="ish__num" />
               <p className="ish__herolbl">{t(issue.hero.label)}</p>
+              <StatGraphic stat={issue.hero} className="ish__g sg--anim" legend />
               <p className="ish__src">
                 {t(UI.source)}: {issue.evidence.source}
               </p>
@@ -222,6 +224,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
                 <Reveal key={k} delay={k * 90} className="evstat">
                   <StatValue stat={s} className="evstat__num" />
                   <span className="evstat__lbl">{t(s.label)}</span>
+                  <StatGraphic stat={s} className="evstat__g sg--anim" tone={k % 2 ? 'gold' : 'signal'} />
                 </Reveal>
               ))}
             </div>
@@ -251,6 +254,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
                   <Khatam className="saudi__khatam" />
                   <StatValue stat={issue.saudi.stat} className="saudi__num" />
                   <span>{t(issue.saudi.stat.label)}</span>
+                  <StatGraphic stat={issue.saudi.stat} className="saudi__g sg--anim" tone="gold" legend />
                 </div>
               ) : (
                 <div className="saudi__stat saudi__stat--mark">

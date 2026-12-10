@@ -468,7 +468,7 @@
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.sl__bigstat > span:last-child {
+.sl__bigstat > span:not(.sl__bigval) {
   font-size: 28px;
   color: var(--ink-2);
 }
@@ -1102,4 +1102,155 @@
   .kit__wathumb {
     max-width: 260px;
   }
+}
+
+/* ── Smart unit charts on slides ───────────────────────────────────────── */
+.sl .sg__key,
+.sl .sg__lbl,
+.sl .sg__blbl {
+  font-size: 20px;
+}
+.sl__hero--viz {
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'bar bar' 'num g' 'lbl lbl';
+  align-items: end;
+  column-gap: 44px;
+}
+.sl__hero--viz::before {
+  grid-area: bar;
+}
+.sl__hero--viz .sl__heronum {
+  grid-area: num;
+  font-size: 168px;
+}
+.sl__hero--viz .sl__herolbl {
+  grid-area: lbl;
+  margin-top: 10px;
+}
+.sl__herog {
+  grid-area: g;
+  justify-self: end;
+  font-size: 23px;
+}
+.sl__herog.sg--change {
+  inline-size: 400px;
+  font-size: 26px;
+}
+.sl__stat--viz {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 22px;
+}
+.sl__stat--viz .sl__statnum {
+  font-size: 64px;
+}
+.sl__stat--viz .sl__statlbl {
+  grid-column: 1;
+}
+.sl__statg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 12px;
+}
+.sl__statg.sg--change {
+  inline-size: 190px;
+  font-size: 14px;
+}
+.sl__bigstat--viz {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 32px;
+  align-items: center;
+}
+.sl__bigstat--viz > span:not(.sl__bigval) {
+  grid-column: 1;
+}
+.sl__bigg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 17px;
+}
+
+/* ── The blind-spot slide as a waterline ───────────────────────────────── */
+.sl--blind .sl__split {
+  gap: 0;
+}
+.sl__waterline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 64px;
+}
+.sl__waterline::before {
+  content: '';
+  position: absolute;
+  inset-inline: -24px;
+  top: 50%;
+  block-size: 14px;
+  translate: 0 -50%;
+  background:
+    radial-gradient(circle at 10px -4px, transparent 9px, rgba(120, 170, 230, 0.55) 10px, rgba(120, 170, 230, 0.55) 11.5px, transparent 12.5px) 0 0 / 20px 14px repeat-x;
+}
+.sl__waterline span {
+  position: relative;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: #0b111e;
+  border: 1px solid rgba(120, 170, 230, 0.45);
+  font-size: 19px;
+  font-weight: 600;
+  color: #a9c6ee;
+}
+.sl--blind .sl__panel--calm {
+  border-end-start-radius: 8px;
+  border-end-end-radius: 8px;
+}
+.sl--blind .sl__panel--signal {
+  border-start-start-radius: 8px;
+  border-start-end-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 94, 58, 0.14), rgba(255, 94, 58, 0.03) 85%);
+  box-shadow: inset 0 -60px 80px -40px rgba(0, 0, 0, 0.45);
+}
+.sl--blind .sl__panel--signal li {
+  font-size: 1.04em;
+}
+
+/* ── Decisions as an ascending staircase ───────────────────────────────── */
+.sl__decisions li:nth-child(2) {
+  margin-inline-start: 44px;
+}
+.sl__decisions li:nth-child(3) {
+  margin-inline-start: 88px;
+}
+.sl__decisions li {
+  position: relative;
+}
+.sl__decisions li + li::after {
+  content: '';
+  position: absolute;
+  top: -21px;
+  inset-inline-start: 48px;
+  inline-size: 46px;
+  block-size: 21px;
+  border-inline-start: 2px dashed rgba(31, 174, 140, 0.6);
+  border-block-end: 2px dashed rgba(31, 174, 140, 0.6);
+  border-end-start-radius: 14px;
+  translate: -44px 0;
+}
+[dir='rtl'] .sl__decisions li + li::after {
+  translate: 44px 0;
+}
+
+.sl__herog.sg--ratio {
+  font-size: 30px;
+}
+.sl__herog.sg--few,
+.sl__bigg.sg--few {
+  font-size: 54px;
+}
+.sl__statg.sg--ratio {
+  font-size: 15px;
+}
+.sl__statg.sg--few {
+  font-size: 30px;
 }
