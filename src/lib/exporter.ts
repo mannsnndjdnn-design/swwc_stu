@@ -44,7 +44,35 @@ export async function framesToPdf(nodes: HTMLElement[], title: string, onProgres
   return buildPdf(pages, FRAME_W * 0.75, FRAME_H * 0.75, title);
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
+/**
+ * Inside a Claude artifact the frame may not download directly: files go through the viewer's `downloads`
+ * capability (the viewer confirms). Anywhere else (a deployed site, the standalone file) `window.claude`
+ * is absent and we fall back to an ordinary link.
+ */
+type HostDownloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> };
+let hostDownloads: Promise<HostDownloads | null> | null = null;
+function getHostDownloads() {
+  const host = (window as unknown as { claude?: { use?: (name: string) => Promise<unknown> } }).claude;
+  if (!host?.use) return null;
+  hostDownloads ??= host
+    .use('downloads')
+    .then((ns) => (ns as HostDownloads | null) ?? null)
+    .catch(() => null);
+  return hostDownloads;
+}
+if (typeof window !== 'undefined') window.setTimeout(getHostDownloads, 0);
+
+export async function downloadBlob(blob: Blob, filename: string) {
+  const pending = getHostDownloads();
+  const ns = pending ? await pending : null;
+  if (ns) {
+    try {
+      await ns.save({ filename, data: blob });
+    } catch {
+      /* declined or unavailable: nothing else to do */
+    }
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
