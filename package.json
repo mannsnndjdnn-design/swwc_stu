@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --mode single",
+    "build": "node scripts/check-narration.mjs && tsc --noEmit && vite build",
+    "build:single": "node scripts/check-narration.mjs && tsc --noEmit && vite build --mode single",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:narration": "node scripts/check-narration.mjs",
+    "narrate": "node scripts/narrate.mjs",
+    "render:video": "node scripts/render-video.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

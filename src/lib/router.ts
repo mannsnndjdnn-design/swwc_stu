@@ -13,7 +13,9 @@ export type Route =
   | { name: 'home' }
   | { name: 'library'; concern?: Concern }
   | { name: 'issue'; n: string }
-  | { name: 'series'; section?: 'calendar' | 'fingerprint' };
+  | { name: 'series'; section?: 'calendar' | 'fingerprint' }
+  /** Bare explainer stage for frame-by-frame video rendering (scripts/render-video.mjs). */
+  | { name: 'render'; n: string; format: 'wide' | 'tall' };
 
 const CONCERNS: Concern[] = ['budget', 'productivity', 'talent', 'backfire'];
 
@@ -21,6 +23,7 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').split('?')[0];
   const segs = path.split('/').filter(Boolean);
   if (segs[0] === 'issue' && segs[1] && /^\d{2}$/.test(segs[1])) return { name: 'issue', n: segs[1] };
+  if (segs[0] === 'render' && segs[1] && /^\d{2}$/.test(segs[1])) return { name: 'render', n: segs[1], format: segs[2] === 'tall' ? 'tall' : 'wide' };
   if (segs[0] === 'issues') {
     const c = segs[1] as Concern | undefined;
     return { name: 'library', concern: c && CONCERNS.includes(c) ? c : undefined };
@@ -37,6 +40,8 @@ export function href(route: Route): string {
       return route.concern ? `#/issues/${route.concern}` : '#/issues';
     case 'series':
       return route.section ? `#/series/${route.section}` : '#/series';
+    case 'render':
+      return `#/render/${route.n}/${route.format}`;
     default:
       return '#/';
   }

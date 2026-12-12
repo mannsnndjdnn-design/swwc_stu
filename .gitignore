@@ -4,3 +4,7 @@ dist-single/
 *.log
 .DS_Store
 .vercel
+
+# rendered explainer videos and voice auditions (regenerate with scripts/)
+public/media/*.mp4
+public/media/samples/

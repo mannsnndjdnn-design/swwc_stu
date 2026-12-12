@@ -9,6 +9,7 @@ import { Home } from './pages/Home';
 import { IssuePage } from './pages/IssuePage';
 import { Library } from './pages/Library';
 import { Series } from './pages/Series';
+import { ExplainerRender } from './components/Explainer';
 
 function Shell() {
   const route = useRoute();
@@ -39,6 +40,11 @@ function Shell() {
     void el.offsetWidth;
     el.classList.add('lang-fade');
   }, [lang]);
+
+  if (route.name === 'render') {
+    const issue = getIssue(route.n);
+    return issue ? <ExplainerRender issue={issue} format={route.format} /> : null;
+  }
 
   let page;
   switch (route.name) {

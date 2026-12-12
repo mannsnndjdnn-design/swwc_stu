@@ -2,6 +2,30 @@ import type { T } from '../i18n';
 
 /** Interface copy. Every visible string in the chrome lives here, in both languages. */
 export const UI = {
+  xpEyebrow: { ar: 'العدد في 90 ثانية', en: 'The issue in 90 seconds' },
+  xpTitle: { ar: 'اسمع القصة كاملة… بصوت سعودي', en: 'Hear the whole story — in a Saudi voice' },
+  xpSub: {
+    ar: 'شرح مسموع للدراسة بلهجة سعودية بيضاء، مع ترجمة على الشاشة. الأرقام نفسها المنشورة في المصدر.',
+    en: 'A narrated walk-through of the research in white Saudi dialect, with on-screen captions. The same figures as the published source.',
+  },
+  xpWatch: { ar: 'شاهد في 90 ثانية', en: 'Watch in 90 seconds' },
+  xpPlay: { ar: 'تشغيل', en: 'Play' },
+  xpPause: { ar: 'إيقاف مؤقت', en: 'Pause' },
+  xpSeek: { ar: 'موضع التشغيل', en: 'Playback position' },
+  xpSpeed: { ar: 'سرعة التشغيل', en: 'Playback speed' },
+  xpCaptions: { ar: 'الترجمة على الشاشة', en: 'Captions' },
+  xpMute: { ar: 'كتم الصوت', en: 'Mute' },
+  xpScript: { ar: 'النص المكتوب للشرح', en: 'Read the transcript' },
+  xpSilent: {
+    ar: 'التسجيل الصوتي لهذا العدد قيد الإعداد — يعمل الشرح الآن بالترجمة على الشاشة.',
+    en: 'The voice recording for this issue is on its way — the explainer runs with on-screen captions for now.',
+  },
+  xpBeat_hook: { ar: 'الصدمة', en: 'The shock' },
+  xpBeat_blind: { ar: 'النقطة العمياء', en: 'The blind spot' },
+  xpBeat_proof: { ar: 'الدليل', en: 'The evidence' },
+  xpBeat_saudi: { ar: 'العدسة السعودية', en: 'Saudi lens' },
+  xpBeat_moves: { ar: 'القرارات', en: 'Decisions' },
+  xpBeat_ask: { ar: 'السؤال', en: 'The question' },
   fpLink: { ar: 'اجمع نتائجك في «بصمة فريقك»', en: "Add it to your team's fingerprint" },
   fpEyebrow: { ar: 'بصمة فريقك', en: "Your team's fingerprint" },
   fpTitle: { ar: 'سبع نقاط عمياء… أين يقف فريقك؟', en: 'Seven blind spots. Where does your team stand?' },

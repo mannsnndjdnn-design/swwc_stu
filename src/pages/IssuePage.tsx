@@ -9,6 +9,7 @@ import {
   Footprints,
   Landmark,
   LayoutDashboard,
+  PlayCircle,
   Presentation,
   ScanEye,
   Share2,
@@ -22,6 +23,7 @@ import { StatGraphic } from '../visuals/StatGraphic';
 import { IssueScene, Spot } from '../visuals/Scenes';
 import { Khatam } from '../components/Khatam';
 import { GuessReveal } from '../components/GuessReveal';
+import { Explainer } from '../components/Explainer';
 import { PublishKit } from '../components/PublishKit';
 import { TeamCheck } from '../components/TeamCheck';
 import { ISSUES } from '../content/issues';
@@ -75,6 +77,7 @@ export function IssuePage({ issue }: { issue: Issue }) {
   const { t, dir } = useLang();
   const reduced = useReducedMotion();
   const [present, setPresent] = useState<number | null>(null);
+  const [listen, setListen] = useState(0);
   const active = useScrollSpy(CHAPTERS.map((c) => c.id));
   const navRef = useRef<HTMLDivElement>(null);
 
@@ -129,6 +132,17 @@ export function IssuePage({ issue }: { issue: Issue }) {
                 <button type="button" className="btn btn--primary" onClick={() => setPresent(0)}>
                   <Presentation />
                   {t(UI.present)}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    jump('ch-listen');
+                    setListen((k) => k + 1);
+                  }}
+                >
+                  <PlayCircle />
+                  {t(UI.xpWatch)}
                 </button>
                 <button type="button" className="btn" onClick={() => jump('ch-publish')}>
                   <Share2 />
@@ -189,6 +203,20 @@ export function IssuePage({ issue }: { issue: Issue }) {
           </section>
         </div>
       </header>
+
+      {/* ── 1b. The issue in 90 seconds ───────────────────────────────── */}
+      <section id="ch-listen" className="section section--tight isec listen">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">{t(UI.xpEyebrow)}</span>
+            <h2>{t(UI.xpTitle)}</h2>
+            <p>{t(UI.xpSub)}</p>
+          </div>
+          <div className="listen__grid">
+            <Explainer issue={issue} autoStart={listen} />
+          </div>
+        </div>
+      </section>
 
       <nav className="chapters" aria-label={t(UI.issue)}>
         <div className="container">

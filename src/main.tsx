@@ -8,6 +8,7 @@ import './styles/home.css';
 import './styles/issue.css';
 import './styles/series.css';
 import './styles/slides.css';
+import './styles/explainer.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
